@@ -1,0 +1,520 @@
+{
+  "specVersion": "0.1",
+  "tool": {
+    "name": "LocCapture",
+    "version": "0.1.0"
+  },
+  "engine": {
+    "name": "unity",
+    "version": "2022.3.21f1"
+  },
+  "app": {
+    "name": "Sample Game",
+    "version": "0.9.3",
+    "platform": "WindowsPlayer",
+    "runMode": "player"
+  },
+  "capturedAt": "2026-12-01T07:30:12Z",
+  "label": "JSON validation sample (no image files)",
+  "session": {
+    "id": "3f6c1d2e-8a4b-4c7d-9e21-5b0f7a9c1d42",
+    "sequence": 3
+  },
+  "scenes": {
+    "active": "Shop[0]",
+    "loaded": [
+      {
+        "segment": "Shop[0]",
+        "name": "Shop",
+        "path": "Assets/Scenes/Shop.unity"
+      }
+    ]
+  },
+  "locale": {
+    "code": "en",
+    "source": "unity-localization"
+  },
+  "screen": {
+    "width": 2560,
+    "height": 1440,
+    "dpi": 96,
+    "safeArea": {
+      "x": 0,
+      "y": 0,
+      "w": 2560,
+      "h": 1440
+    }
+  },
+  "images": {
+    "full": {
+      "file": "screen_full.png",
+      "width": 2560,
+      "height": 1440
+    },
+    "noText": {
+      "file": "screen_notext.png",
+      "width": 2560,
+      "height": 1440
+    }
+  },
+  "nodes": [
+    {
+      "id": "e725ceaa2bcb6ff7",
+      "path": "Shop[0]/Canvas[0]/Header[0]/Title[0]",
+      "component": "TMPro.TextMeshProUGUI",
+      "text": "Shop",
+      "key": {
+        "source": "unity-localization",
+        "table": "UI_Shop",
+        "tableId": "c4f1a2b3d4e5f60718293a4b5c6d7e8f",
+        "entry": "shop.title",
+        "entryId": "1048576001",
+        "raw": "shop.title"
+      },
+      "rect": {
+        "x": 1013.33,
+        "y": 53.33,
+        "w": 533.33,
+        "h": 106.67
+      },
+      "corners": [
+        [
+          1013.33,
+          53.33
+        ],
+        [
+          1546.67,
+          53.33
+        ],
+        [
+          1546.67,
+          160
+        ],
+        [
+          1013.33,
+          160
+        ]
+      ],
+      "pxPerUnit": 1.3333,
+      "overflow": "visible",
+      "style": {
+        "font": {
+          "name": "NotoSans-Bold SDF",
+          "assetPath": null,
+          "guid": null
+        },
+        "fontSize": 48,
+        "autoSize": null,
+        "fontStyle": [
+          "bold"
+        ],
+        "align": {
+          "horizontal": "center",
+          "vertical": "middle"
+        },
+        "wrap": false,
+        "lineSpacing": {
+          "value": 0,
+          "unit": "em100"
+        },
+        "characterSpacing": {
+          "value": 0,
+          "unit": "em100"
+        },
+        "color": "#FFFFFFFF",
+        "richText": true
+      },
+      "canvas": {
+        "path": "Shop[0]/Canvas[0]",
+        "renderMode": "screenSpaceOverlay",
+        "sortingLayer": "Default",
+        "sortingOrder": 0
+      },
+      "native": {
+        "overflowMode": "Overflow",
+        "enableAutoSizing": false,
+        "textWrappingMode": "NoWrap",
+        "margin": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "74dbf4572cf64081",
+      "path": "Shop[0]/Canvas[0]/Header[0]/Coins[0]",
+      "component": "TMPro.TextMeshProUGUI",
+      "text": "12,500",
+      "key": null,
+      "rect": {
+        "x": 2133.33,
+        "y": 53.33,
+        "w": 373.33,
+        "h": 80
+      },
+      "pxPerUnit": 1.3333,
+      "overflow": "visible",
+      "style": {
+        "font": {
+          "name": "NotoSans-Regular SDF",
+          "assetPath": null,
+          "guid": null
+        },
+        "fontSize": 36,
+        "autoSize": null,
+        "fontStyle": [],
+        "align": {
+          "horizontal": "right",
+          "vertical": "middle"
+        },
+        "wrap": false,
+        "lineSpacing": {
+          "value": 0,
+          "unit": "em100"
+        },
+        "characterSpacing": {
+          "value": 0,
+          "unit": "em100"
+        },
+        "color": "#FFD54FFF",
+        "richText": true
+      },
+      "canvas": {
+        "path": "Shop[0]/Canvas[0]",
+        "renderMode": "screenSpaceOverlay",
+        "sortingLayer": "Default",
+        "sortingOrder": 0
+      },
+      "native": {
+        "overflowMode": "Overflow",
+        "enableAutoSizing": false,
+        "textWrappingMode": "NoWrap",
+        "margin": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "2ed249a9cd75b700",
+      "path": "Shop[0]/Canvas[0]/ItemList[0]/Item(Clone)[0]/Description[0]",
+      "component": "TMPro.TextMeshProUGUI",
+      "text": "A blade forged in dragon fire. Deals heavy damage to armored enemies and grants <b>+20% critical rate</b> while your health is below half. Cannot be sold or traded.",
+      "key": {
+        "source": "unity-localization",
+        "table": "UI_Shop",
+        "tableId": "c4f1a2b3d4e5f60718293a4b5c6d7e8f",
+        "entry": "item.sword.desc",
+        "entryId": "1048576017",
+        "raw": "item.sword.desc"
+      },
+      "rect": {
+        "x": 400,
+        "y": 400,
+        "w": 1466.67,
+        "h": 160
+      },
+      "pxPerUnit": 1.3333,
+      "overflow": "ellipsis",
+      "style": {
+        "font": {
+          "name": "NotoSans-Regular SDF",
+          "assetPath": null,
+          "guid": null
+        },
+        "fontSize": 28,
+        "autoSize": null,
+        "fontStyle": [],
+        "align": {
+          "horizontal": "left",
+          "vertical": "top"
+        },
+        "wrap": true,
+        "lineSpacing": {
+          "value": 4,
+          "unit": "em100"
+        },
+        "characterSpacing": {
+          "value": 0,
+          "unit": "em100"
+        },
+        "color": "#E0E0E0FF",
+        "richText": true
+      },
+      "canvas": {
+        "path": "Shop[0]/Canvas[0]",
+        "renderMode": "screenSpaceOverlay",
+        "sortingLayer": "Default",
+        "sortingOrder": 0
+      },
+      "native": {
+        "overflowMode": "Ellipsis",
+        "enableAutoSizing": false,
+        "textWrappingMode": "Normal",
+        "margin": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "73fb7ce099a868dd",
+      "path": "Shop[0]/Canvas[0]/ItemList[0]/Item(Clone)[0]/BuyButton[0]/Label[0]",
+      "component": "UnityEngine.UI.Text",
+      "text": "Buy",
+      "key": {
+        "source": "config",
+        "table": null,
+        "entry": "BTN_BUY",
+        "raw": "BTN_BUY"
+      },
+      "rect": {
+        "x": 2000,
+        "y": 400,
+        "w": 266.67,
+        "h": 80
+      },
+      "pxPerUnit": 1.3333,
+      "overflow": "clip",
+      "style": {
+        "font": {
+          "name": "LegacyRuntime",
+          "assetPath": null,
+          "guid": null
+        },
+        "fontSize": 32,
+        "autoSize": null,
+        "fontStyle": [],
+        "align": {
+          "horizontal": "center",
+          "vertical": "middle"
+        },
+        "wrap": true,
+        "lineSpacing": {
+          "value": 1,
+          "unit": "multiplier"
+        },
+        "characterSpacing": null,
+        "color": "#FFFFFFFF",
+        "richText": false
+      },
+      "canvas": {
+        "path": "Shop[0]/Canvas[0]",
+        "renderMode": "screenSpaceOverlay",
+        "sortingLayer": "Default",
+        "sortingOrder": 0
+      },
+      "native": {
+        "horizontalOverflow": "Wrap",
+        "verticalOverflow": "Truncate",
+        "resizeTextForBestFit": false,
+        "alignByGeometry": false,
+        "keyComponent": "Game.UI.LocText",
+        "keyField": "textId"
+      }
+    },
+    {
+      "id": "7bbb4ccfe64d5a34",
+      "path": "Shop[0]/Canvas[0]/ItemList[0]/Item(Clone)[1]/BuyButton[0]/Label[0]",
+      "component": "UnityEngine.UI.Text",
+      "text": "Buy",
+      "key": {
+        "source": "config",
+        "table": null,
+        "entry": "BTN_BUY",
+        "raw": "BTN_BUY"
+      },
+      "rect": {
+        "x": 2000,
+        "y": 640,
+        "w": 266.67,
+        "h": 80
+      },
+      "pxPerUnit": 1.3333,
+      "overflow": "clip",
+      "style": {
+        "font": {
+          "name": "LegacyRuntime",
+          "assetPath": null,
+          "guid": null
+        },
+        "fontSize": 32,
+        "autoSize": null,
+        "fontStyle": [],
+        "align": {
+          "horizontal": "center",
+          "vertical": "middle"
+        },
+        "wrap": true,
+        "lineSpacing": {
+          "value": 1,
+          "unit": "multiplier"
+        },
+        "characterSpacing": null,
+        "color": "#FFFFFFFF",
+        "richText": false
+      },
+      "canvas": {
+        "path": "Shop[0]/Canvas[0]",
+        "renderMode": "screenSpaceOverlay",
+        "sortingLayer": "Default",
+        "sortingOrder": 0
+      },
+      "native": {
+        "horizontalOverflow": "Wrap",
+        "verticalOverflow": "Truncate",
+        "resizeTextForBestFit": false,
+        "alignByGeometry": false,
+        "keyComponent": "Game.UI.LocText",
+        "keyField": "textId"
+      }
+    },
+    {
+      "id": "aa3105f297efa22d",
+      "path": "Shop[0]/Canvas[0]/Banner[0]/Text[0]",
+      "component": "TMPro.TextMeshProUGUI",
+      "text": "Limited-time sale: every legendary weapon is 50% off until the end of the winter festival!",
+      "key": {
+        "source": "unity-localization",
+        "table": "UI_Shop",
+        "tableId": "c4f1a2b3d4e5f60718293a4b5c6d7e8f",
+        "entry": "shop.banner.sale",
+        "entryId": "1048576030",
+        "raw": "shop.banner.sale"
+      },
+      "rect": {
+        "x": 480,
+        "y": 1200,
+        "w": 1600,
+        "h": 133.33
+      },
+      "pxPerUnit": 1.3333,
+      "overflow": "shrink",
+      "style": {
+        "font": {
+          "name": "NotoSans-Bold SDF",
+          "assetPath": null,
+          "guid": null
+        },
+        "fontSize": 24,
+        "autoSize": {
+          "min": 18,
+          "max": 36
+        },
+        "fontStyle": [
+          "bold"
+        ],
+        "align": {
+          "horizontal": "center",
+          "vertical": "middle"
+        },
+        "wrap": true,
+        "lineSpacing": {
+          "value": 0,
+          "unit": "em100"
+        },
+        "characterSpacing": {
+          "value": 0,
+          "unit": "em100"
+        },
+        "color": "#FFFFFFFF",
+        "richText": true
+      },
+      "canvas": {
+        "path": "Shop[0]/Canvas[0]",
+        "renderMode": "screenSpaceOverlay",
+        "sortingLayer": "Default",
+        "sortingOrder": 0
+      },
+      "native": {
+        "overflowMode": "Truncate",
+        "enableAutoSizing": true,
+        "textWrappingMode": "Normal",
+        "margin": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "95a34c6b8a62e6b0",
+      "path": "Shop[0]/Canvas[0]/Footer[0]/Hint[0]",
+      "component": "TMPro.TextMeshProUGUI",
+      "text": "Prices include tax.",
+      "key": {
+        "source": "unity-localization",
+        "table": null,
+        "tableId": "3b1e6f0c9d2a4e7f8a5b6c7d8e9f0a1b",
+        "entry": "1048576044",
+        "entryId": "1048576044",
+        "raw": "id:1048576044"
+      },
+      "rect": {
+        "x": 480,
+        "y": 1360,
+        "w": 1600,
+        "h": 53.33
+      },
+      "pxPerUnit": 1.3333,
+      "overflow": "clip",
+      "style": {
+        "font": {
+          "name": "NotoSans-Regular SDF",
+          "assetPath": null,
+          "guid": null
+        },
+        "fontSize": 22,
+        "autoSize": null,
+        "fontStyle": [
+          "italic"
+        ],
+        "align": {
+          "horizontal": "center",
+          "vertical": "middle"
+        },
+        "wrap": false,
+        "lineSpacing": {
+          "value": 0,
+          "unit": "em100"
+        },
+        "characterSpacing": {
+          "value": 0,
+          "unit": "em100"
+        },
+        "color": "#B0B0B0FF",
+        "richText": true
+      },
+      "canvas": {
+        "path": "Shop[0]/Canvas[0]",
+        "renderMode": "screenSpaceOverlay",
+        "sortingLayer": "Default",
+        "sortingOrder": 0
+      },
+      "native": {
+        "overflowMode": "Masking",
+        "enableAutoSizing": false,
+        "textWrappingMode": "NoWrap",
+        "margin": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "extensions": {
+    "com.example.samplegame": {
+      "buildChannel": "nightly",
+      "systemLanguage": "Japanese"
+    }
+  }
+}

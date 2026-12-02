@@ -1,0 +1,7 @@
+using System.Runtime.CompilerServices;
+
+[assembly: InternalsVisibleTo("LocCapture.Runtime.Tmp")]
+[assembly: InternalsVisibleTo("LocCapture.Runtime.Localization")]
+[assembly: InternalsVisibleTo("LocCapture.Runtime.InputSystem")]
+[assembly: InternalsVisibleTo("LocCapture.Tests.Editor")]
+[assembly: InternalsVisibleTo("LocCapture.Tests.Runtime")]

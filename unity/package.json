@@ -6,5 +6,12 @@
   "author": { "name": "Abo Labs" },
   "dependencies": {
     "com.unity.ugui": "1.0.0"
-  }
+  },
+  "samples": [
+    {
+      "displayName": "Demo",
+      "description": "Demo scenes for trying LocCapture: Full (TextMeshPro and Unity Localization) and Legacy (legacy Text only).",
+      "path": "Samples~/Demo"
+    }
+  ]
 }

@@ -15,3 +15,7 @@
 *.slnx
 .vs/
 .idea/
+/dev-project/Assets/Samples/
+/dev-project/Assets/Samples.meta
+/min-project/Assets/Samples/
+/min-project/Assets/Samples.meta

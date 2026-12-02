@@ -1,0 +1,25 @@
+{
+  "name": "LocCapture.Samples.Demo.Full.Editor",
+  "rootNamespace": "LocCapture.Samples.Demo.Editor",
+  "references": [
+    "LocCapture.Samples.Demo",
+    "LocCapture.Samples.Demo.Full",
+    "Unity.Localization",
+    "Unity.Localization.Editor",
+    "Unity.Addressables",
+    "Unity.Addressables.Editor"
+  ],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true,
+  "defineConstraints": ["LOCCAPTURE_DEMO_FULL"],
+  "versionDefines": [
+    {
+      "name": "com.unity.localization",
+      "expression": "1.0.0",
+      "define": "LOCCAPTURE_DEMO_FULL"
+    }
+  ],
+  "noEngineReferences": false
+}

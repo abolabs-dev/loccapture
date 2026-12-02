@@ -1,0 +1,12 @@
+{
+  "name": "LocCapture.Samples.Demo.Editor",
+  "rootNamespace": "LocCapture.Samples.Demo.Editor",
+  "references": ["LocCapture.Samples.Demo"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,23 @@
+{
+  "name": "LocCapture.Samples.Demo.Full",
+  "rootNamespace": "LocCapture.Samples.Demo.Full",
+  "references": [
+    "LocCapture.Samples.Demo",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro",
+    "Unity.Localization"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true,
+  "defineConstraints": ["LOCCAPTURE_DEMO_FULL"],
+  "versionDefines": [
+    {
+      "name": "com.unity.localization",
+      "expression": "1.0.0",
+      "define": "LOCCAPTURE_DEMO_FULL"
+    }
+  ],
+  "noEngineReferences": false
+}

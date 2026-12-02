@@ -1,0 +1,30 @@
+{
+  "name": "LocCapture.Runtime.Tmp",
+  "rootNamespace": "LocCapture",
+  "references": [
+    "LocCapture.Runtime",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": false,
+  "defineConstraints": [
+    "LOCCAPTURE_TMP",
+    "UNITY_EDITOR || DEVELOPMENT_BUILD"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.ugui",
+      "expression": "2.0.0",
+      "define": "LOCCAPTURE_TMP"
+    },
+    {
+      "name": "com.unity.textmeshpro",
+      "expression": "1.0.0",
+      "define": "LOCCAPTURE_TMP"
+    }
+  ],
+  "noEngineReferences": false
+}

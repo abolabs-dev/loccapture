@@ -1,0 +1,24 @@
+{
+  "name": "LocCapture.Runtime.Localization",
+  "rootNamespace": "LocCapture",
+  "references": [
+    "LocCapture.Runtime",
+    "Unity.Localization"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": false,
+  "defineConstraints": [
+    "LOCCAPTURE_UNITY_LOCALIZATION",
+    "UNITY_EDITOR || DEVELOPMENT_BUILD"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.localization",
+      "expression": "1.0.0",
+      "define": "LOCCAPTURE_UNITY_LOCALIZATION"
+    }
+  ],
+  "noEngineReferences": false
+}

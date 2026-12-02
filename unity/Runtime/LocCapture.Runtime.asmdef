@@ -1,0 +1,12 @@
+{
+  "name": "LocCapture.Runtime",
+  "rootNamespace": "LocCapture",
+  "references": ["UnityEngine.UI"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_EDITOR || DEVELOPMENT_BUILD"],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

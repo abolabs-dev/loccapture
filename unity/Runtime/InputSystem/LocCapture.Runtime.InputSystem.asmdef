@@ -1,0 +1,24 @@
+{
+  "name": "LocCapture.Runtime.InputSystem",
+  "rootNamespace": "LocCapture",
+  "references": [
+    "LocCapture.Runtime",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": false,
+  "defineConstraints": [
+    "LOCCAPTURE_INPUT_SYSTEM",
+    "UNITY_EDITOR || DEVELOPMENT_BUILD"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.inputsystem",
+      "expression": "1.0.0",
+      "define": "LOCCAPTURE_INPUT_SYSTEM"
+    }
+  ],
+  "noEngineReferences": false
+}

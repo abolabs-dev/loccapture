@@ -1,0 +1,17 @@
+/dev-project/[Ll]ibrary/
+/dev-project/[Tt]emp/
+/dev-project/[Oo]bj/
+/dev-project/[Ll]ogs/
+/dev-project/[Uu]ser[Ss]ettings/
+/dev-project/[Bb]uild*/
+/min-project/[Ll]ibrary/
+/min-project/[Tt]emp/
+/min-project/[Oo]bj/
+/min-project/[Ll]ogs/
+/min-project/[Uu]ser[Ss]ettings/
+/min-project/[Bb]uild*/
+*.csproj
+*.sln
+*.slnx
+.vs/
+.idea/

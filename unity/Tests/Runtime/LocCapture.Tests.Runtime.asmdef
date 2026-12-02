@@ -1,7 +1,7 @@
 {
   "name": "LocCapture.Tests.Runtime",
   "rootNamespace": "LocCapture.Tests",
-  "references": ["LocCapture.Runtime", "UnityEngine.TestRunner"],
+  "references": ["LocCapture.Runtime", "UnityEngine.TestRunner", "UnityEngine.UI"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

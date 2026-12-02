@@ -3,7 +3,8 @@
   "rootNamespace": "LocCapture",
   "references": [
     "LocCapture.Runtime",
-    "Unity.Localization"
+    "Unity.Localization",
+    "Unity.ResourceManager"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

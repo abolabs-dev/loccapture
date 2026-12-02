@@ -9,7 +9,7 @@ namespace LocCapture.Tests
     {
         private const string UiShopGuid = "c4f1a2b3d4e5f60718293a4b5c6d7e8f";
 
-        /// <summary>The same content as spec/examples/sample-v0.1/capture.json.</summary>
+        /// <summary>A hand-written capture document that uses every field. It is not stored as a file in spec/examples.</summary>
         public static CaptureDocument BuildSpecSample()
         {
             return new CaptureDocument

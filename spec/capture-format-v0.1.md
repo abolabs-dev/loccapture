@@ -5,7 +5,7 @@
 > **Files:**
 > - This document: `spec/capture-format-v0.1.md`
 > - JSON Schema: `spec/capture-v0.1.schema.json`
-> - Example: `spec/examples/sample-v0.1/capture.json` — a **JSON validation sample** only. It shows every field but comes without image files, so it is not a complete capture directory.
+> - Example: `spec/examples/sample-v0.1/` — a complete capture directory (`capture.json`, `screen_full.png`, `screen_notext.png`) captured from the LocCapture demo scene in a Windows Development Build. Not every optional field appears in it.
 
 ---
 
@@ -418,7 +418,7 @@ Rules:
 - `noText` has the same size as `full` (§12).
 - The referenced image files exist and have the sizes given in `images`.
 
-The example `spec/examples/sample-v0.1/capture.json` passes the schema and the `id` check. It has no image files, so it fails the last check by design.
+The example directory `spec/examples/sample-v0.1/` passes the schema and all of the checks above.
 
 ---
 

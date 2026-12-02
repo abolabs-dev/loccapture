@@ -17,7 +17,7 @@ namespace LocCapture.Tests
         public void SameTableIdSameEntryId_Matched()
         {
             CaptureKey built = UnityLocalizationKeyBuilder.Build("UI_Shop", "GUID:c4f1a2b3d4e5f60718293a4b5c6d7e8f", "shop.title", 1048576001, false);
-            // First node of spec/examples/sample-v0.1/capture.json
+            // First node of the document built by SampleCaptureFactory.BuildSpecSample()
             CaptureKey sample = Key("UI_Shop", UiShopGuid, "shop.title", "1048576001", "shop.title");
             Assert.IsTrue(UnityLocalizationKeyMatcher.Matches(built, sample));
             Assert.IsTrue(UnityLocalizationKeyMatcher.Matches(sample, built));

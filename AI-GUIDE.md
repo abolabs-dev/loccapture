@@ -30,13 +30,13 @@ Purpose: give translators and reviewers visual context for each string, so they 
 | Supported text components | `UnityEngine.UI.Text`; `TMPro.TMP_Text` subclasses that render through a uGUI Canvas (for example `TextMeshProUGUI`); subclasses of both |
 | Not supported | UI Toolkit, FairyGUI, NGUI, `TextMeshPro` (3D, non-Canvas), `TextMesh`, IMGUI |
 | Canvas modes | Screen Space Overlay, Screen Space Camera, World Space |
-| Tested Unity version | 6000.3.29f1 only. Unity 2023.2 not tested yet. No minimum version is declared. |
+| Tested Unity version | 6000.3.29f1 and 2023.2.20f1. No minimum version is declared. |
 | Tested platforms | Windows; Mono backend; Editor Play Mode and Windows Development Build |
 | Not tested yet | IL2CPP, macOS, Linux, Android, iOS, consoles, WebGL |
 | Tested render pipelines | URP, Built-in |
-| Input | F12 works with the old Input Manager and with the Input System package (tested 1.20.1). The on-screen button always works. |
-| TextMeshPro | Optional. Supported when uGUI 2.0+ is present (Unity 6) or the `com.unity.textmeshpro` package is installed. |
-| Unity Localization | Optional. Keys are read automatically when `com.unity.localization` is installed (tested 1.5.14). |
+| Input | F12 works with the old Input Manager and with the Input System package (tested 1.20.1 and 1.7.0). The on-screen button always works. |
+| TextMeshPro | Optional. Supported when uGUI 2.0+ is present (Unity 2023.2 and later) or the `com.unity.textmeshpro` package is installed. |
+| Unity Localization | Optional. Keys are read automatically when `com.unity.localization` is installed (tested 1.5.14 and 1.4.5). |
 
 ## 3. Install
 

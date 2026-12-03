@@ -1,0 +1,12 @@
+{
+  "name": "LocCapture.Editor",
+  "rootNamespace": "LocCapture",
+  "references": [],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

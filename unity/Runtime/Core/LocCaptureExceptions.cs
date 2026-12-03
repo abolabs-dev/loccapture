@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 
 namespace LocCapture.Core
@@ -38,3 +39,4 @@ namespace LocCapture.Core
         public LocCaptureArgumentException(string message, string paramName) : base(message, paramName) { }
     }
 }
+#endif

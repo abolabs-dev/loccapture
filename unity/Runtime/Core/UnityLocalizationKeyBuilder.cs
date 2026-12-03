@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Globalization;
 
 namespace LocCapture.Core
@@ -75,3 +76,4 @@ namespace LocCapture.Core
         }
     }
 }
+#endif

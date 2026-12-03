@@ -36,6 +36,7 @@ We answer issues when we can. We cannot promise how fast.
 ```
 unity/          the Unity package (com.abolabs.loccapture)
   Runtime/      capture code (Editor and Development Builds only)
+  Editor/       build step that leaves the runtime code out of release builds
   Tests/        Edit Mode and Play Mode tests
   Samples~/     the Demo sample
 spec/           capture format specification, JSON Schema, example

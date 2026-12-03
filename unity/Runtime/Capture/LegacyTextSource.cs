@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections.Generic;
 using LocCapture.Core;
 using UnityEngine;
@@ -78,3 +79,4 @@ namespace LocCapture.Capture
         }
     }
 }
+#endif

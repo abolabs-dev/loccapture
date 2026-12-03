@@ -11,8 +11,7 @@
   "allowUnsafeCode": false,
   "autoReferenced": false,
   "defineConstraints": [
-    "LOCCAPTURE_TMP",
-    "UNITY_EDITOR || DEVELOPMENT_BUILD"
+    "LOCCAPTURE_TMP"
   ],
   "versionDefines": [
     {

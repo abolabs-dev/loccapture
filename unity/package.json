@@ -1,6 +1,6 @@
 {
   "name": "com.abolabs.loccapture",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "displayName": "LocCapture",
   "description": "Capture UI text, keys, layout and screenshots from Unity games for localization QA.",
   "author": { "name": "Abo Labs" },

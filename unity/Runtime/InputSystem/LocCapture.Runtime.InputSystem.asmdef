@@ -10,8 +10,7 @@
   "allowUnsafeCode": false,
   "autoReferenced": false,
   "defineConstraints": [
-    "LOCCAPTURE_INPUT_SYSTEM",
-    "UNITY_EDITOR || DEVELOPMENT_BUILD"
+    "LOCCAPTURE_INPUT_SYSTEM"
   ],
   "versionDefines": [
     {

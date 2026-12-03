@@ -2,6 +2,16 @@
 
 All notable changes to this package are listed here. Versions follow [Semantic Versioning](https://semver.org/). Before 1.0, any release may include breaking changes.
 
+## [0.1.1] - 2026-12-03
+
+### Fixed
+
+- Unity 2023.2: LocCapture did not start in Development Builds (no button, F12 did nothing). Unity 2023.2 left assemblies limited to the Editor and Development Builds out of its list of start-up methods.
+
+### Changed
+
+- The runtime code is now wrapped in `#if UNITY_EDITOR || DEVELOPMENT_BUILD` instead of an assembly define constraint. A new Editor build step (`LocCapture.Editor`) removes the LocCapture runtime assemblies from builds that are not Development Builds. Release builds still contain no LocCapture code or assemblies.
+
 ## [0.1.0] - 2026-12-03
 
 First public preview.

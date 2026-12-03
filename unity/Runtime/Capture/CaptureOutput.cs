@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Globalization;
 using System.IO;
@@ -65,3 +66,4 @@ namespace LocCapture.Capture
         }
     }
 }
+#endif

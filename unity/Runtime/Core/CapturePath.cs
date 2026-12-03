@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
@@ -106,3 +107,4 @@ namespace LocCapture.Core
         }
     }
 }
+#endif

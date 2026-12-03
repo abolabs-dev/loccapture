@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>LocCapture Viewer</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --panel: #ffffff;
+    --line: #d9dce1;
+    --text: #1d2125;
+    --muted: #68707a;
+    --accent: #2457c5;
+    --warn-bg: #fff6e0;
+    --warn-line: #e8c46a;
+    --err-bg: #fde8e8;
+    --err-line: #e09a9a;
+    --sel-row: #fbe3fb;
+    --mono: Consolas, "Cascadia Mono", Menlo, "DejaVu Sans Mono", monospace;
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font: 13px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  button, select, input { font: inherit; }
+  button {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--text);
+    border-radius: 4px;
+    padding: 3px 9px;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: #9aa3ad; }
+  button:disabled { color: #a5abb2; background: #eef0f2; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  select, input[type="search"] {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 3px 6px;
+    background: #fff;
+  }
+
+  /* Top bar */
+  #topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  #capture-select { min-width: 280px; max-width: 520px; }
+  #capture-info { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); }
+  #capture-info b { color: var(--text); font-weight: 600; }
+
+  /* Notices */
+  #notices { display: flex; flex-direction: column; }
+  .notice { padding: 6px 12px; border-bottom: 1px solid var(--warn-line); background: var(--warn-bg); }
+  .notice.error { background: var(--err-bg); border-color: var(--err-line); }
+  .notice details summary { cursor: pointer; }
+  .notice ul { margin: 4px 0 2px; padding-left: 20px; max-height: 160px; overflow: auto; }
+
+  /* Main layout */
+  #main {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 34%);
+  }
+  #viewer { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--line); }
+  #viewer-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: #eef0f2; }
+  .seg button { border: 0; border-radius: 999px; background: transparent; padding: 2px 12px; }
+  .seg button:hover:not(:disabled):not(.on) { background: #dfe3ea; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .seg button:disabled { background: transparent; }
+  .sep { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
+  #zoom-label { min-width: 44px; text-align: right; color: var(--muted); }
+  #notext-note { color: var(--muted); }
+  #viewer-msg { color: #a0177f; font-weight: 600; }
+
+  #stage { flex: 1; min-height: 0; overflow: auto; position: relative; background: #3a3f45; outline: none; }
+  #stage-inner { display: flex; min-width: 100%; min-height: 100%; width: max-content; padding: 12px; }
+  #placeholder {
+    margin: auto;
+    padding: 24px 32px;
+    color: #e8eaed;
+    font-size: 15px;
+    text-align: center;
+    max-width: 640px;
+    white-space: pre-line;
+    border: 2px dashed #7b838c;
+    border-radius: 8px;
+  }
+  #placeholder.error { border-color: #e09a9a; color: #ffd6d6; }
+  #canvas { margin: auto; position: relative; flex: none; background: #222; }
+  #canvas img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+  #overlay { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+  .box { fill: none; }
+  .box.keyed { stroke: #16c24a; }
+  .box.nokey { stroke: #ff9500; }
+  .box.selected { stroke: #ff00e6; fill: rgba(255, 0, 230, 0.22); }
+
+  #tooltip {
+    position: fixed;
+    z-index: 20;
+    max-width: 420px;
+    padding: 6px 8px;
+    background: rgba(20, 22, 25, 0.94);
+    color: #fff;
+    border-radius: 4px;
+    pointer-events: none;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 12px;
+  }
+  #tooltip .tt-key { color: #9fe3b4; margin-top: 3px; font-family: var(--mono); }
+  #tooltip .tt-key.none { color: #ffc46b; }
+
+  /* Side panels */
+  #side { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); min-width: 0; min-height: 0; background: var(--panel); }
+  #list-pane { display: flex; flex-direction: column; min-height: 0; border-bottom: 1px solid var(--line); }
+  #list-controls { display: flex; gap: 6px; padding: 6px 8px; flex-wrap: wrap; }
+  #search { flex: 1; min-width: 140px; }
+  #list-count { padding: 0 8px 4px; color: var(--muted); }
+  #list-scroll { flex: 1; min-height: 0; overflow: auto; outline: none; }
+  #node-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  #node-table th {
+    position: sticky; top: 0; z-index: 1;
+    background: #eef0f3; text-align: left; font-weight: 600;
+    padding: 3px 6px; border-bottom: 1px solid var(--line);
+  }
+  #node-table td { padding: 3px 6px; border-bottom: 1px solid #eceef1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #node-table tbody tr { cursor: pointer; }
+  #node-table tbody tr:hover { background: #f2f5fb; }
+  #node-table tbody tr.sel { background: var(--sel-row); }
+  col.c-idx { width: 34px; }
+  col.c-key { width: 30%; }
+  col.c-ov { width: 64px; }
+  col.c-tags { width: 92px; }
+  td.c-idx { color: var(--muted); text-align: right; }
+  .k-none { color: var(--muted); }
+  .k-invalid { color: #b3261e; font-weight: 600; }
+  .ov-unknown { color: #b3261e; }
+  .tag { display: inline-block; padding: 0 4px; margin-right: 2px; border-radius: 3px; font-size: 11px; background: #e8eaee; }
+  .tag.off { background: #fbd5d5; }
+  .tag.partial { background: #fde9c6; }
+  .tag.world, .tag.camera { background: #d8e5fb; }
+  .empty { padding: 10px 8px; color: var(--muted); }
+
+  #detail-pane { overflow: auto; min-height: 0; padding: 8px 12px 16px; }
+  #detail h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 12px 0 4px; }
+  #detail h3:first-child { margin-top: 2px; }
+  .text-block {
+    margin: 0;
+    padding: 6px 8px;
+    background: #f6f7f9;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-family: var(--mono);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .note { color: var(--muted); font-size: 11px; margin: 3px 0 0; }
+  .rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; }
+  .rows .k { color: var(--muted); }
+  .rows .v { word-break: break-all; font-family: var(--mono); font-size: 12px; }
+  .rows .v button { margin-left: 6px; padding: 0 6px; font-family: inherit; font-size: 11px; }
+  .swatch {
+    display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-right: 6px;
+    border: 1px solid #888; border-radius: 2px;
+    background-image: linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%),
+                      linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%);
+    background-size: 8px 8px;
+    background-position: 0 0, 4px 4px;
+    position: relative;
+  }
+  .swatch i { position: absolute; inset: 0; }
+  details.raw summary { cursor: pointer; color: var(--muted); }
+  details.raw pre { font-family: var(--mono); font-size: 12px; background: #f6f7f9; border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; margin: 4px 0; white-space: pre-wrap; word-break: break-all; }
+
+  #drop-hint {
+    position: fixed; inset: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(36, 87, 197, 0.18);
+    border: 4px dashed var(--accent);
+    font-size: 20px; font-weight: 600; color: var(--accent);
+    pointer-events: none;
+  }
+  #toast {
+    position: fixed; right: 16px; bottom: 16px; z-index: 40;
+    background: #1d2125; color: #fff; padding: 6px 12px; border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+<header id="topbar">
+  <button type="button" id="open-btn" class="primary">Open folder</button>
+  <input type="file" id="folder-input" webkitdirectory multiple hidden>
+  <select id="capture-select" disabled aria-label="Capture">
+    <option>No capture loaded</option>
+  </select>
+  <div id="capture-info"></div>
+</header>
+<div id="notices"></div>
+<main id="main">
+  <section id="viewer">
+    <div id="viewer-toolbar">
+      <span class="seg">
+        <button type="button" id="view-full" class="on">Full</button>
+        <button type="button" id="view-notext">No text</button>
+      </span>
+      <span id="notext-note"></span>
+      <span class="sep"></span>
+      <label><input type="checkbox" id="hide-boxes"> Hide boxes</label>
+      <span class="sep"></span>
+      <button type="button" id="zoom-fit">Fit</button>
+      <button type="button" id="zoom-1">1:1</button>
+      <button type="button" id="zoom-out" title="Zoom out">&minus;</button>
+      <button type="button" id="zoom-in" title="Zoom in">+</button>
+      <span id="zoom-label"></span>
+      <span id="viewer-msg"></span>
+    </div>
+    <div id="stage" tabindex="0">
+      <div id="stage-inner">
+        <div id="placeholder">Choose a capture folder, or drop it here</div>
+        <div id="canvas" hidden>
+          <img id="img-full" alt="Screenshot with text">
+          <img id="img-notext" alt="Screenshot without text" hidden>
+          <svg id="overlay" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="side">
+    <div id="list-pane">
+      <div id="list-controls">
+        <input type="search" id="search" placeholder="Search text, key or path" aria-label="Search">
+        <select id="filter-key" aria-label="Key filter">
+          <option value="all">Key: all</option>
+          <option value="with">With key</option>
+          <option value="without">Without key</option>
+        </select>
+        <select id="filter-overflow" aria-label="Overflow filter">
+          <option value="all">Overflow: all</option>
+        </select>
+      </div>
+      <div id="list-count"></div>
+      <div id="list-scroll" tabindex="0">
+        <table id="node-table">
+          <colgroup><col class="c-idx"><col class="c-text"><col class="c-key"><col class="c-ov"><col class="c-tags"></colgroup>
+          <thead><tr><th>#</th><th>Text</th><th>Key</th><th>Overflow</th><th>Flags</th></tr></thead>
+          <tbody id="node-rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="detail-pane"><div id="detail"></div></div>
+  </section>
+</main>
+<div id="tooltip" hidden></div>
+<div id="drop-hint" hidden>Drop a capture folder</div>
+<div id="toast" hidden></div>
+
+<script id="lc-core">
+(function () {
+  'use strict';
+
+  var DASH = '—';
+  var OVERFLOW_VALUES = ['visible', 'clip', 'ellipsis', 'shrink'];
+  var OVERFLOW_NOTES = {
+    visible: 'Text that does not fit is still drawn outside the text box.',
+    clip: 'Text that does not fit is cut off or hidden (no ellipsis).',
+    ellipsis: 'Text that does not fit is cut and an ellipsis (…) is shown.',
+    shrink: 'The font size is reduced automatically to fit, within a size range.'
+  };
+  var UNKNOWN_OVERFLOW_NOTE = 'This value is not defined in spec 0.1.';
+  var RENDER_MODES = ['screenSpaceOverlay', 'screenSpaceCamera', 'worldSpace'];
+  var CANVAS_TAGS = { screenSpaceCamera: 'Camera', worldSpace: 'World' };
+  var TIME_RE = /^(\d{4}-\d{2}-\d{2})[Tt](\d{2}:\d{2}:\d{2})(\.\d+)?[Zz]$/;
+  var COLOR_RE = /^#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/;
+
+  function isObj(v) { return typeof v === 'object' && v !== null && !Array.isArray(v); }
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+  function isStr(v) { return typeof v === 'string'; }
+  function strOrDash(v) { return isStr(v) ? v : DASH; }
+  function strOrNull(v) { return isStr(v) ? v : null; }
+  function isPosInt(v) { return typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v > 0; }
+
+  function typeName(v) {
+    if (v === null) return 'null';
+    if (Array.isArray(v)) return 'array';
+    return typeof v;
+  }
+
+  function errText(e) {
+    try {
+      if (e && isStr(e.message)) return e.message;
+      return String(e);
+    } catch (x) {
+      return 'unknown error';
+    }
+  }
+
+  // Text for a value of the wrong type or an unknown value, for messages and display.
+  function showValue(v) {
+    if (v === undefined) return 'missing';
+    if (isStr(v)) return v;
+    try {
+      var s = JSON.stringify(v);
+      return s === undefined ? typeName(v) : s;
+    } catch (e) {
+      return typeName(v);
+    }
+  }
+
+  // Like showValue, but strings are quoted and other types are named, e.g. "0.2" or 0.1 (number).
+  function describeValue(v) {
+    if (v === undefined) return 'missing';
+    if (isStr(v)) return JSON.stringify(v);
+    return showValue(v) + ' (' + typeName(v) + ')';
+  }
+
+  function validImage(img) {
+    return isObj(img) &&
+      isStr(img.file) && img.file !== '' &&
+      img.file.indexOf('/') < 0 && img.file.indexOf('\\') < 0 &&
+      isPosInt(img.width) && isPosInt(img.height);
+  }
+
+  function copyImage(img) {
+    return { file: img.file, width: img.width, height: img.height };
+  }
+
+  function parseTime(v) {
+    if (!isStr(v) || !TIME_RE.test(v)) return null;
+    var t = Date.parse(v);
+    return isFinite(t) ? t : null;
+  }
+
+  function formatTime(v) {
+    if (!isStr(v)) return DASH;
+    var m = TIME_RE.exec(v);
+    if (!m) return v === '' ? DASH : v;
+    return m[1] + ' ' + m[2] + ' UTC';
+  }
+
+  function joinName(a, b) {
+    if (a === DASH && b === DASH) return DASH;
+    return a + ' ' + b;
+  }
+
+  function emptyHeader() {
+    return {
+      appName: DASH, appVersion: DASH, platform: DASH, runMode: DASH,
+      engineName: DASH, engineVersion: DASH, toolName: DASH, toolVersion: DASH,
+      appText: DASH, engineText: DASH, toolText: DASH,
+      capturedAt: null, capturedAtText: DASH,
+      screenText: DASH, localeText: 'Language: ' + DASH,
+      label: null, labelText: DASH, sceneActive: DASH, title: DASH
+    };
+  }
+
+  function makeHeader(json) {
+    var h = emptyHeader();
+    var app = isObj(json.app) ? json.app : {};
+    var engine = isObj(json.engine) ? json.engine : {};
+    var tool = isObj(json.tool) ? json.tool : {};
+    h.appName = strOrDash(app.name);
+    h.appVersion = strOrDash(app.version);
+    h.platform = strOrDash(app.platform);
+    h.runMode = strOrDash(app.runMode);
+    h.engineName = strOrDash(engine.name);
+    h.engineVersion = strOrDash(engine.version);
+    h.toolName = strOrDash(tool.name);
+    h.toolVersion = strOrDash(tool.version);
+    h.appText = joinName(h.appName, h.appVersion);
+    h.engineText = joinName(h.engineName, h.engineVersion);
+    h.toolText = joinName(h.toolName, h.toolVersion);
+    h.capturedAt = isStr(json.capturedAt) ? json.capturedAt : null;
+    h.capturedAtText = formatTime(json.capturedAt);
+    var screen = isObj(json.screen) ? json.screen : {};
+    h.screenText = (isNum(screen.width) && isNum(screen.height)) ? screen.width + '×' + screen.height : DASH;
+    if (json.locale === null) {
+      h.localeText = 'Language: unknown';
+    } else if (isObj(json.locale) && isStr(json.locale.code)) {
+      h.localeText = 'Language: ' + json.locale.code + (isStr(json.locale.source) ? ' (' + json.locale.source + ')' : '');
+    }
+    h.label = (isStr(json.label) && json.label !== '') ? json.label : null;
+    h.labelText = h.label === null ? DASH : h.label;
+    h.sceneActive = (isObj(json.scenes) && isStr(json.scenes.active)) ? json.scenes.active : DASH;
+    h.title = h.label !== null ? h.label : h.sceneActive;
+    return h;
+  }
+
+  function fatalResult(message) {
+    return {
+      ok: false,
+      fatal: message,
+      warnings: [],
+      header: emptyHeader(),
+      images: null,
+      nodes: [],
+      stats: { total: 0, withKey: 0, withoutKey: 0 }
+    };
+  }
+
+  function rectProblem(rect) {
+    if (!isObj(rect)) return rect === undefined ? 'rect is missing' : 'rect is not an object';
+    var names = ['x', 'y', 'w', 'h'];
+    for (var i = 0; i < names.length; i++) {
+      if (!isNum(rect[names[i]])) return 'rect.' + names[i] + ' is not a finite number';
+    }
+    if (rect.w < 0) return 'rect.w is negative';
+    if (rect.h < 0) return 'rect.h is negative';
+    return null;
+  }
+
+  function validCorners(c) {
+    if (!Array.isArray(c) || c.length !== 4) return false;
+    for (var i = 0; i < 4; i++) {
+      var p = c[i];
+      if (!Array.isArray(p) || p.length !== 2 || !isNum(p[0]) || !isNum(p[1])) return false;
+    }
+    return true;
+  }
+
+  function keyIsValid(key) {
+    return isObj(key) && isStr(key.entry) && key.entry !== '';
+  }
+
+  function hasTable(key) {
+    return isStr(key.table) && key.table !== '';
+  }
+
+  function keyLabel(key) {
+    if (key === null) return 'No key';
+    if (!keyIsValid(key)) return 'Invalid key';
+    return hasTable(key) ? key.table + ' / ' + key.entry : key.entry;
+  }
+
+  function fontPx(fontSize, pxPerUnit) {
+    if (!isNum(fontSize) || !isNum(pxPerUnit)) return null;
+    var v = Math.round(fontSize * pxPerUnit * 10) / 10;
+    return isFinite(v) ? v : null;
+  }
+
+  function screenPosition(rect, width, height) {
+    var x = rect.x, y = rect.y, r = rect.x + rect.w, b = rect.y + rect.h;
+    if (x >= 0 && y >= 0 && r <= width && b <= height) return 'on';
+    if (x < width && r > 0 && y < height && b > 0) return 'partial';
+    return 'off';
+  }
+
+  function makeStyle(rawStyle, pxPerUnit) {
+    var st = isObj(rawStyle) ? rawStyle : {};
+    var out = {};
+    out.fontName = (isObj(st.font) && isStr(st.font.name)) ? st.font.name : DASH;
+    out.fontSize = isNum(st.fontSize) ? st.fontSize : null;
+    out.pxPerUnit = isNum(pxPerUnit) ? pxPerUnit : null;
+    out.fontPx = fontPx(st.fontSize, pxPerUnit);
+    if (isObj(st.autoSize) && isNum(st.autoSize.min) && isNum(st.autoSize.max)) {
+      out.autoSize = {
+        min: st.autoSize.min,
+        max: st.autoSize.max,
+        minPx: fontPx(st.autoSize.min, pxPerUnit),
+        maxPx: fontPx(st.autoSize.max, pxPerUnit)
+      };
+    } else {
+      out.autoSize = null;
+    }
+    if (Array.isArray(st.fontStyle)) {
+      var names = [];
+      for (var i = 0; i < st.fontStyle.length; i++) names.push(showValue(st.fontStyle[i]));
+      out.fontStyleText = names.length ? names.join(', ') : 'normal';
+    } else {
+      out.fontStyleText = DASH;
+    }
+    out.alignText = isObj(st.align) ? strOrDash(st.align.horizontal) + ' / ' + strOrDash(st.align.vertical) : DASH;
+    out.wrapText = typeof st.wrap === 'boolean' ? (st.wrap ? 'yes' : 'no') : DASH;
+    out.lineSpacingText = (isObj(st.lineSpacing) && isNum(st.lineSpacing.value) && isStr(st.lineSpacing.unit)) ?
+      st.lineSpacing.value + ' ' + st.lineSpacing.unit : DASH;
+    if (st.characterSpacing === null) {
+      out.characterSpacingText = 'none';
+    } else if (isObj(st.characterSpacing) && isNum(st.characterSpacing.value) && isStr(st.characterSpacing.unit)) {
+      out.characterSpacingText = st.characterSpacing.value + ' ' + st.characterSpacing.unit;
+    } else {
+      out.characterSpacingText = DASH;
+    }
+    out.colorText = isStr(st.color) ? st.color : DASH;
+    out.colorCss = (isStr(st.color) && COLOR_RE.test(st.color)) ? st.color : null;
+    out.richTextText = typeof st.richText === 'boolean' ? (st.richText ? 'yes' : 'no') : DASH;
+    return out;
+  }
+
+  function makeCanvas(rawCanvas) {
+    var cv = isObj(rawCanvas) ? rawCanvas : null;
+    var mode = (cv && isStr(cv.renderMode) && RENDER_MODES.indexOf(cv.renderMode) >= 0) ? cv.renderMode : null;
+    return {
+      present: cv !== null,
+      path: cv ? strOrDash(cv.path) : DASH,
+      renderMode: mode,
+      renderModeText: cv ? (cv.renderMode === undefined ? DASH : showValue(cv.renderMode)) : DASH,
+      tag: mode && CANVAS_TAGS[mode] ? CANVAS_TAGS[mode] : null,
+      sortingLayerText: cv ? (cv.sortingLayer === null ? 'null' : strOrDash(cv.sortingLayer)) : DASH,
+      sortingOrderText: cv ? (cv.sortingOrder === null ? 'null' : (isNum(cv.sortingOrder) ? String(cv.sortingOrder) : DASH)) : DASH
+    };
+  }
+
+  function makeNode(raw, index, full, warnings) {
+    var where = 'nodes[' + index + ']';
+    if (!isObj(raw)) {
+      warnings.push(where + ' is not an object (' + typeName(raw) + '), so it was skipped.');
+      return null;
+    }
+    var problem = rectProblem(raw.rect);
+    if (problem) {
+      warnings.push(where + ' was skipped: ' + problem + '.');
+      return null;
+    }
+    var n = { index: index, raw: raw };
+    n.rect = { x: raw.rect.x, y: raw.rect.y, w: raw.rect.w, h: raw.rect.h };
+
+    if (isStr(raw.text)) {
+      n.text = raw.text;
+      n.textDisplay = raw.text;
+      n.searchText = raw.text;
+    } else {
+      n.text = null;
+      n.textDisplay = DASH;
+      n.searchText = '';
+      warnings.push(where + ': text is not a string (' + typeName(raw.text) + ').');
+    }
+
+    if (raw.key === null) {
+      n.keyStatus = 'none';
+      n.key = null;
+    } else if (keyIsValid(raw.key)) {
+      n.keyStatus = 'valid';
+      n.key = {
+        source: strOrNull(raw.key.source),
+        table: hasTable(raw.key) ? raw.key.table : null,
+        tableId: strOrNull(raw.key.tableId),
+        entry: raw.key.entry,
+        entryId: strOrNull(raw.key.entryId),
+        raw: strOrNull(raw.key.raw)
+      };
+    } else {
+      n.keyStatus = 'invalid';
+      n.key = null;
+      warnings.push(where + ': key is not valid (it must be null, or an object with a non-empty "entry"); value: ' + showValue(raw.key) + '.');
+    }
+    n.keyLabel = keyLabel(raw.key);
+
+    n.corners = null;
+    if (raw.corners !== undefined && raw.corners !== null) {
+      if (validCorners(raw.corners)) {
+        n.corners = [];
+        for (var c = 0; c < 4; c++) n.corners.push([raw.corners[c][0], raw.corners[c][1]]);
+      } else {
+        warnings.push(where + ': corners is not 4 [x, y] points, so the box is drawn from rect.');
+      }
+    }
+
+    if (isStr(raw.overflow) && OVERFLOW_VALUES.indexOf(raw.overflow) >= 0) {
+      n.overflow = raw.overflow;
+      n.overflowKnown = true;
+      n.overflowNote = OVERFLOW_NOTES[raw.overflow];
+    } else {
+      n.overflow = showValue(raw.overflow);
+      n.overflowKnown = false;
+      n.overflowNote = UNKNOWN_OVERFLOW_NOTE;
+      warnings.push(where + ': overflow "' + n.overflow + '" is not one of visible, clip, ellipsis, shrink.');
+    }
+
+    n.id = strOrNull(raw.id);
+    n.path = strOrNull(raw.path);
+    n.component = strOrNull(raw.component);
+    n.idText = strOrDash(raw.id);
+    n.pathText = strOrDash(raw.path);
+    n.componentText = strOrDash(raw.component);
+
+    n.style = makeStyle(raw.style, raw.pxPerUnit);
+    n.fontPx = n.style.fontPx;
+    n.canvas = makeCanvas(raw.canvas);
+    n.position = screenPosition(n.rect, full.width, full.height);
+    return n;
+  }
+
+  function normalizeInner(json, parseError) {
+    if (parseError !== undefined && parseError !== null) {
+      return fatalResult('capture.json is not valid JSON: ' + errText(parseError));
+    }
+    if (!isObj(json)) {
+      return fatalResult('capture.json has the wrong structure: the top level must be a JSON object, but it is ' + typeName(json) + '.');
+    }
+    if (json.specVersion !== '0.1') {
+      return fatalResult('Only spec version "0.1" is supported. This file\'s specVersion is ' + describeValue(json.specVersion) + '.');
+    }
+    if (!isObj(json.images) || !validImage(json.images.full)) {
+      return fatalResult('Information about the screenshot with text (images.full) is missing or not valid.');
+    }
+    if (!Array.isArray(json.nodes)) {
+      return fatalResult('The node list (nodes) is missing or is not an array.');
+    }
+
+    var warnings = [];
+    var full = copyImage(json.images.full);
+    var noText = null;
+    if (json.images.noText !== null) {
+      if (validImage(json.images.noText)) {
+        noText = copyImage(json.images.noText);
+        if (noText.width !== full.width || noText.height !== full.height) {
+          warnings.push('images.noText is ' + noText.width + '×' + noText.height +
+            ', but images.full is ' + full.width + '×' + full.height + '.');
+        }
+      } else {
+        warnings.push('images.noText is not valid (' + showValue(json.images.noText) + '), so this capture is treated as having no text-free image.');
+      }
+    }
+
+    var nodes = [];
+    var withKey = 0;
+    for (var i = 0; i < json.nodes.length; i++) {
+      var n = makeNode(json.nodes[i], i, full, warnings);
+      if (n) {
+        nodes.push(n);
+        if (n.keyStatus === 'valid') withKey++;
+      }
+    }
+
+    return {
+      ok: true,
+      fatal: null,
+      warnings: warnings,
+      header: makeHeader(json),
+      images: { full: full, noText: noText },
+      nodes: nodes,
+      stats: { total: nodes.length, withKey: withKey, withoutKey: nodes.length - withKey }
+    };
+  }
+
+  function normalizeCapture(json, parseError) {
+    try {
+      return normalizeInner(json, parseError);
+    } catch (e) {
+      return fatalResult('Unexpected error while reading capture.json: ' + errText(e));
+    }
+  }
+
+  function groupCaptureFiles(paths) {
+    var list = Array.isArray(paths) ? paths : [];
+    var items = [];
+    var groups = [];
+    var byDir = Object.create(null);
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (!isStr(p)) continue;
+      var q = p.replace(/\\/g, '/').replace(/^\/+/, '');
+      var cut = q.lastIndexOf('/');
+      var item = { original: p, dir: cut < 0 ? '' : q.slice(0, cut), name: q.slice(cut + 1) };
+      items.push(item);
+      if (item.name === 'capture.json' && !byDir[item.dir]) {
+        var g = {
+          dir: item.dir,
+          name: item.dir.slice(item.dir.lastIndexOf('/') + 1),
+          jsonPath: p,
+          files: []
+        };
+        byDir[item.dir] = g;
+        groups.push(g);
+      }
+    }
+    for (var j = 0; j < items.length; j++) {
+      var grp = byDir[items[j].dir];
+      if (grp) grp.files.push({ path: items[j].original, name: items[j].name });
+    }
+    return groups;
+  }
+
+  function sortCaptures(list) {
+    var src = Array.isArray(list) ? list : [];
+    var decorated = [];
+    for (var i = 0; i < src.length; i++) {
+      var item = src[i];
+      decorated.push({
+        item: item,
+        t: parseTime(item && item.capturedAt),
+        d: (item && isStr(item.dir)) ? item.dir : '',
+        i: i
+      });
+    }
+    decorated.sort(function (a, b) {
+      if (a.t !== null && b.t !== null && a.t !== b.t) return a.t - b.t;
+      if (a.t !== null && b.t === null) return -1;
+      if (a.t === null && b.t !== null) return 1;
+      if (a.d < b.d) return -1;
+      if (a.d > b.d) return 1;
+      return a.i - b.i;
+    });
+    var out = [];
+    for (var j = 0; j < decorated.length; j++) out.push(decorated[j].item);
+    return out;
+  }
+
+  function imageSizeWarning(meta, naturalWidth, naturalHeight) {
+    if (!isObj(meta)) return null;
+    if (naturalWidth === meta.width && naturalHeight === meta.height) return null;
+    return strOrDash(meta.file) + ' is ' + naturalWidth + '×' + naturalHeight +
+      ' px, but capture.json says ' + meta.width + '×' + meta.height + '.';
+  }
+
+  function missingImages(images, fileNames) {
+    var have = Object.create(null);
+    if (fileNames && typeof fileNames.forEach === 'function') {
+      fileNames.forEach(function (name) { if (isStr(name)) have[name] = true; });
+    }
+    var out = [];
+    if (isObj(images)) {
+      if (isObj(images.full) && isStr(images.full.file) && !have[images.full.file]) {
+        out.push({ kind: 'full', file: images.full.file });
+      }
+      if (isObj(images.noText) && isStr(images.noText.file) && !have[images.noText.file]) {
+        out.push({ kind: 'noText', file: images.noText.file });
+      }
+    }
+    return out;
+  }
+
+  function insidePolygon(x, y, pts) {
+    var inside = false;
+    for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      var xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+
+  function polygonArea(pts) {
+    var s = 0;
+    for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      s += pts[j][0] * pts[i][1] - pts[i][0] * pts[j][1];
+    }
+    return Math.abs(s) / 2;
+  }
+
+  function pickNodeAt(nodes, x, y) {
+    if (!Array.isArray(nodes) || !isNum(x) || !isNum(y)) return null;
+    var best = null;
+    var bestArea = Infinity;
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (!n || !n.rect) continue;
+      var hit, area;
+      if (n.corners) {
+        hit = insidePolygon(x, y, n.corners);
+        area = polygonArea(n.corners);
+      } else {
+        var r = n.rect;
+        hit = x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+        area = r.w * r.h;
+      }
+      // Ties go to the later node, which is drawn on top.
+      if (hit && area <= bestArea) {
+        best = n;
+        bestArea = area;
+      }
+    }
+    return best;
+  }
+
+  globalThis.LcCore = {
+    normalizeCapture: normalizeCapture,
+    groupCaptureFiles: groupCaptureFiles,
+    sortCaptures: sortCaptures,
+    keyLabel: keyLabel,
+    screenPosition: screenPosition,
+    fontPx: fontPx,
+    imageSizeWarning: imageSizeWarning,
+    missingImages: missingImages,
+    pickNodeAt: pickNodeAt
+  };
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var C = globalThis.LcCore;
+  var DASH = '—';
+  var MIN_SCALE = 0.05;
+  var MAX_SCALE = 8;
+  var ZOOM_STEP = 1.25;
+
+  function $(id) { return document.getElementById(id); }
+  var ui = {
+    openBtn: $('open-btn'), input: $('folder-input'), select: $('capture-select'), info: $('capture-info'),
+    notices: $('notices'), viewFull: $('view-full'), viewNoText: $('view-notext'), noTextNote: $('notext-note'),
+    hideBoxes: $('hide-boxes'), zoomFit: $('zoom-fit'), zoom1: $('zoom-1'), zoomOut: $('zoom-out'), zoomIn: $('zoom-in'),
+    zoomLabel: $('zoom-label'), msg: $('viewer-msg'), stage: $('stage'), placeholder: $('placeholder'),
+    canvas: $('canvas'), imgFull: $('img-full'), imgNoText: $('img-notext'), overlay: $('overlay'),
+    tooltip: $('tooltip'), search: $('search'), filterKey: $('filter-key'), filterOverflow: $('filter-overflow'),
+    count: $('list-count'), listScroll: $('list-scroll'), rows: $('node-rows'), detail: $('detail'),
+    dropHint: $('drop-hint'), toast: $('toast')
+  };
+  // The <svg> element in the page is parsed into the SVG namespace; reuse that namespace for new shapes.
+  var SVG_NS = ui.overlay.namespaceURI;
+
+  var state = {
+    captures: [],
+    current: null,
+    loadSeq: 0,
+    loadMessage: null,
+    view: 'full',
+    scale: 1,
+    fitMode: true,
+    selected: null,
+    search: '',
+    filterKey: 'all',
+    filterOverflow: 'all',
+    boxEls: new Map(),
+    drawn: []
+  };
+
+  /* ---------- small helpers ---------- */
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+
+  function clear(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function errText(e) {
+    try { return (e && e.message) ? String(e.message) : String(e); } catch (x) { return 'unknown error'; }
+  }
+
+  var toastTimer = 0;
+  function toast(text) {
+    ui.toast.textContent = text;
+    ui.toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { ui.toast.hidden = true; }, 1800);
+  }
+
+  function copyText(text) {
+    try {
+      var p = navigator.clipboard && navigator.clipboard.writeText(text);
+      if (!p || typeof p.then !== 'function') throw new Error('no clipboard');
+      p.then(function () { toast('Copied'); }, function () { toast('Could not copy to the clipboard.'); });
+    } catch (e) {
+      toast('Could not copy to the clipboard.');
+    }
+  }
+
+  function setMsg(text) { ui.msg.textContent = text || ''; }
+
+  function currentResult() {
+    return state.current && state.current.result && state.current.result.ok ? state.current.result : null;
+  }
+
+  function nodeByIndex(idx) {
+    var r = currentResult();
+    if (!r || idx === null) return null;
+    for (var i = 0; i < r.nodes.length; i++) if (r.nodes[i].index === idx) return r.nodes[i];
+    return null;
+  }
+
+  /* ---------- loading ---------- */
+
+  function revokeUrls(cap) {
+    if (!cap) return;
+    if (cap.fullUrl) URL.revokeObjectURL(cap.fullUrl);
+    if (cap.noTextUrl) URL.revokeObjectURL(cap.noTextUrl);
+    cap.fullUrl = null;
+    cap.noTextUrl = null;
+  }
+
+  function resetAll() {
+    if (state.current) revokeUrls(state.current);
+    ui.imgFull.removeAttribute('src');
+    ui.imgNoText.removeAttribute('src');
+    state.captures = [];
+    state.current = null;
+    state.selected = null;
+  }
+
+  function readCapture(group, byPath) {
+    var file = byPath.get(group.jsonPath);
+    var files = new Map();
+    var names = [];
+    group.files.forEach(function (f) {
+      var fileObj = byPath.get(f.path);
+      if (fileObj) { files.set(f.name, fileObj); names.push(f.name); }
+    });
+    var rec = {
+      dir: group.dir, name: group.name, files: files, fileNames: names,
+      capturedAt: null, result: null, runtimeWarnings: [], fullUrl: null, noTextUrl: null
+    };
+    var done = function (result) {
+      rec.result = result;
+      rec.capturedAt = result.ok ? result.header.capturedAt : null;
+      return rec;
+    };
+    if (!file) {
+      var r0 = C.normalizeCapture(null);
+      r0.fatal = 'capture.json could not be found in the selected files.';
+      return Promise.resolve(done(r0));
+    }
+    return file.text().then(function (text) {
+      var json, parseError = null;
+      try { json = JSON.parse(text); } catch (e) { parseError = errText(e); }
+      return done(C.normalizeCapture(json, parseError));
+    }, function (err) {
+      var r1 = C.normalizeCapture(null);
+      r1.fatal = 'capture.json could not be read: ' + errText(err);
+      return done(r1);
+    });
+  }
+
+  function loadFileList(list) {
+    var seq = ++state.loadSeq;
+    resetAll();
+    var byPath = new Map();
+    var paths = [];
+    list.forEach(function (item) {
+      if (!byPath.has(item.path)) { byPath.set(item.path, item.file); paths.push(item.path); }
+    });
+    var groups = C.groupCaptureFiles(paths);
+    if (!groups.length) {
+      state.loadMessage = list.length ?
+        'No capture found. None of the selected folders contains a capture.json file.' :
+        'No files were found in the selection.';
+      populateSelect();
+      showCapture(-1);
+      return;
+    }
+    state.loadMessage = null;
+    ui.placeholder.textContent = 'Reading ' + groups.length + (groups.length === 1 ? ' capture…' : ' captures…');
+    Promise.all(groups.map(function (g) { return readCapture(g, byPath); })).then(function (recs) {
+      if (seq !== state.loadSeq) return;
+      state.captures = C.sortCaptures(recs);
+      populateSelect();
+      showCapture(0);
+    }, function (err) {
+      if (seq !== state.loadSeq) return;
+      state.loadMessage = 'The folder could not be read: ' + errText(err);
+      populateSelect();
+      showCapture(-1);
+    });
+  }
+
+  function optionText(cap) {
+    var dirName = cap.name || cap.dir || '(top folder)';
+    var r = cap.result;
+    if (!r.ok) return '⚠ ' + dirName + ' (could not open)';
+    return r.header.capturedAtText + ' · ' + r.header.title + ' · ' + dirName;
+  }
+
+  function populateSelect() {
+    clear(ui.select);
+    if (!state.captures.length) {
+      ui.select.appendChild(el('option', null, 'No capture loaded'));
+      ui.select.disabled = true;
+      return;
+    }
+    state.captures.forEach(function (cap, i) {
+      var o = el('option', null, optionText(cap));
+      o.value = String(i);
+      ui.select.appendChild(o);
+    });
+    ui.select.disabled = false;
+  }
+
+  /* ---------- folder input and drag and drop ---------- */
+
+  function readAllEntries(reader) {
+    return new Promise(function (resolve) {
+      var all = [];
+      var next = function () {
+        reader.readEntries(function (batch) {
+          if (!batch.length) { resolve(all); return; }
+          for (var i = 0; i < batch.length; i++) all.push(batch[i]);
+          next();
+        }, function () { resolve(all); });
+      };
+      next();
+    });
+  }
+
+  function walkEntry(entry, out) {
+    if (entry.isFile) {
+      return new Promise(function (resolve) {
+        entry.file(function (file) {
+          out.push({ path: entry.fullPath.replace(/^\/+/, ''), file: file });
+          resolve();
+        }, function () { resolve(); });
+      });
+    }
+    if (entry.isDirectory) {
+      return readAllEntries(entry.createReader()).then(function (children) {
+        return Promise.all(children.map(function (c) { return walkEntry(c, out); }));
+      });
+    }
+    return Promise.resolve();
+  }
+
+  function hasFiles(e) {
+    var types = e.dataTransfer && e.dataTransfer.types;
+    if (!types) return false;
+    for (var i = 0; i < types.length; i++) if (types[i] === 'Files') return true;
+    return false;
+  }
+
+  var dragDepth = 0;
+  document.addEventListener('dragenter', function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth++;
+    ui.dropHint.hidden = false;
+  });
+  document.addEventListener('dragover', function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  });
+  document.addEventListener('dragleave', function (e) {
+    if (!hasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) ui.dropHint.hidden = true;
+  });
+  document.addEventListener('drop', function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0;
+    ui.dropHint.hidden = true;
+    var entries = [];
+    var items = e.dataTransfer.items;
+    if (items) {
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].kind !== 'file' || typeof items[i].webkitGetAsEntry !== 'function') continue;
+        var entry = items[i].webkitGetAsEntry();
+        if (entry) entries.push(entry);
+      }
+    }
+    var out = [];
+    Promise.all(entries.map(function (en) { return walkEntry(en, out); })).then(function () {
+      loadFileList(out);
+    }, function (err) {
+      state.loadMessage = 'The dropped items could not be read: ' + errText(err);
+      showCapture(-1);
+    });
+  });
+
+  ui.openBtn.addEventListener('click', function () { ui.input.click(); });
+  ui.input.addEventListener('change', function () {
+    var list = [];
+    var files = ui.input.files || [];
+    for (var i = 0; i < files.length; i++) {
+      list.push({ path: files[i].webkitRelativePath || files[i].name, file: files[i] });
+    }
+    ui.input.value = '';
+    if (list.length || files.length === 0) loadFileList(list);
+  });
+
+  ui.select.addEventListener('change', function () {
+    var i = parseInt(ui.select.value, 10);
+    if (isFinite(i)) showCapture(i);
+  });
+
+  /* ---------- showing a capture ---------- */
+
+  function renderInfo() {
+    clear(ui.info);
+    var cap = state.current;
+    if (!cap) return;
+    var r = cap.result;
+    var add = function (label, value) {
+      var s = el('span');
+      if (label) { s.appendChild(document.createTextNode(label + ': ')); }
+      s.appendChild(el('b', null, value));
+      ui.info.appendChild(s);
+    };
+    if (!r.ok) {
+      add('Folder', cap.name || cap.dir || DASH);
+      return;
+    }
+    var h = r.header;
+    add('App', h.appText);
+    add('Platform', h.platform);
+    add('Engine', h.engineText);
+    add('Tool', h.toolText);
+    add('Captured', h.capturedAtText);
+    add('Screen', h.screenText);
+    var lang = el('span');
+    lang.appendChild(el('b', null, h.localeText));
+    ui.info.appendChild(lang);
+    add('Label', h.labelText);
+    add('Scene', h.sceneActive);
+  }
+
+  function addRuntimeWarning(cap, text) {
+    if (!cap || !text) return;
+    if (cap.runtimeWarnings.indexOf(text) < 0) cap.runtimeWarnings.push(text);
+    if (cap === state.current) renderNotices();
+  }
+
+  function renderNotices() {
+    clear(ui.notices);
+    if (state.loadMessage) {
+      ui.notices.appendChild(el('div', 'notice error', state.loadMessage));
+    }
+    var cap = state.current;
+    if (!cap) return;
+    var r = cap.result;
+    if (!r.ok) {
+      ui.notices.appendChild(el('div', 'notice error', 'This capture could not be opened: ' + r.fatal));
+      return;
+    }
+    (cap.missing || []).forEach(function (m) {
+      var what = m.kind === 'full' ? 'screenshot with text' : 'screenshot without text';
+      ui.notices.appendChild(el('div', 'notice error', 'Missing image: ' + m.file + ' (' + what + '). The node list and details still work.'));
+    });
+    var all = r.warnings.concat(cap.runtimeWarnings);
+    if (all.length) {
+      var box = el('div', 'notice');
+      var d = el('details');
+      d.appendChild(el('summary', null, all.length + (all.length === 1 ? ' warning' : ' warnings') + ' (click to show)'));
+      var ul = el('ul');
+      all.forEach(function (w) { ul.appendChild(el('li', null, w)); });
+      d.appendChild(ul);
+      box.appendChild(d);
+      ui.notices.appendChild(box);
+    }
+  }
+
+  function showPlaceholder(text, isError) {
+    ui.canvas.hidden = true;
+    ui.placeholder.hidden = false;
+    ui.placeholder.textContent = text;
+    ui.placeholder.classList.toggle('error', !!isError);
+  }
+
+  function setNoTextAvailable(ok, note) {
+    ui.viewNoText.disabled = !ok;
+    ui.viewNoText.title = ok ? '' : note;
+    ui.noTextNote.textContent = ok ? '' : note;
+  }
+
+  function showCapture(i) {
+    if (state.current) revokeUrls(state.current);
+    ui.imgFull.removeAttribute('src');
+    ui.imgNoText.removeAttribute('src');
+    hideTooltip();
+    setMsg('');
+    state.selected = null;
+    state.current = (i >= 0 && i < state.captures.length) ? state.captures[i] : null;
+    if (state.current) ui.select.value = String(i);
+    setView('full', true);
+
+    var cap = state.current;
+    renderInfo();
+    if (!cap) {
+      setNoTextAvailable(false, '');
+      if (state.loadMessage) showPlaceholder(state.loadMessage, true);
+      else showPlaceholder('Choose a capture folder, or drop it here', false);
+      renderNotices();
+      rebuildOverflowFilter();
+      renderList();
+      renderBoxes();
+      renderDetail();
+      return;
+    }
+    var r = cap.result;
+    if (!r.ok) {
+      setNoTextAvailable(false, '');
+      showPlaceholder('This capture could not be opened.\n' + r.fatal, true);
+      renderNotices();
+      rebuildOverflowFilter();
+      renderList();
+      renderBoxes();
+      renderDetail();
+      return;
+    }
+
+    cap.missing = C.missingImages(r.images, cap.fileNames);
+    var missingFull = null, missingNoText = null;
+    cap.missing.forEach(function (m) {
+      if (m.kind === 'full') missingFull = m; else if (m.kind === 'noText') missingNoText = m;
+    });
+
+    cap.fullAvailable = !missingFull;
+    if (missingFull) {
+      showPlaceholder('Missing image: ' + missingFull.file, true);
+    } else {
+      cap.fullUrl = URL.createObjectURL(cap.files.get(r.images.full.file));
+      ui.imgFull.src = cap.fullUrl;
+      ui.placeholder.hidden = true;
+      ui.canvas.hidden = false;
+    }
+
+    if (r.images.noText === null) {
+      setNoTextAvailable(false, 'No text-free image in this capture');
+    } else if (missingNoText) {
+      setNoTextAvailable(false, 'Missing image: ' + missingNoText.file);
+    } else if (!cap.fullAvailable) {
+      setNoTextAvailable(false, 'Missing image: ' + missingFull.file);
+    } else {
+      cap.noTextUrl = URL.createObjectURL(cap.files.get(r.images.noText.file));
+      ui.imgNoText.src = cap.noTextUrl;
+      setNoTextAvailable(true, '');
+    }
+
+    renderNotices();
+    rebuildOverflowFilter();
+    renderList();
+    renderBoxes();
+    renderDetail();
+    state.fitMode = true;
+    requestAnimationFrame(function () { if (state.current === cap) fitToStage(); });
+  }
+
+  ui.imgFull.addEventListener('load', function () {
+    var cap = state.current;
+    if (!cap || !cap.fullUrl || ui.imgFull.getAttribute('src') !== cap.fullUrl) return;
+    addRuntimeWarning(cap, C.imageSizeWarning(cap.result.images.full, ui.imgFull.naturalWidth, ui.imgFull.naturalHeight));
+  });
+  ui.imgFull.addEventListener('error', function () {
+    var cap = state.current;
+    if (!cap || !cap.fullUrl || ui.imgFull.getAttribute('src') !== cap.fullUrl) return;
+    addRuntimeWarning(cap, 'Could not load image: ' + cap.result.images.full.file);
+  });
+  ui.imgNoText.addEventListener('load', function () {
+    var cap = state.current;
+    if (!cap || !cap.noTextUrl || ui.imgNoText.getAttribute('src') !== cap.noTextUrl) return;
+    var images = cap.result.images;
+    var w = ui.imgNoText.naturalWidth, h = ui.imgNoText.naturalHeight;
+    var warn = C.imageSizeWarning(images.noText, w, h);
+    addRuntimeWarning(cap, warn);
+    if (!warn && (w !== images.full.width || h !== images.full.height)) {
+      addRuntimeWarning(cap, images.noText.file + ' is ' + w + '×' + h + ' px, but the screenshot with text is ' +
+        images.full.width + '×' + images.full.height + ' px.');
+    }
+  });
+  ui.imgNoText.addEventListener('error', function () {
+    var cap = state.current;
+    if (!cap || !cap.noTextUrl || ui.imgNoText.getAttribute('src') !== cap.noTextUrl) return;
+    addRuntimeWarning(cap, 'Could not load image: ' + cap.result.images.noText.file);
+  });
+
+  /* ---------- view and zoom ---------- */
+
+  function setView(view, silent) {
+    if (view === 'notext' && ui.viewNoText.disabled) view = 'full';
+    state.view = view;
+    ui.viewFull.classList.toggle('on', view === 'full');
+    ui.viewNoText.classList.toggle('on', view === 'notext');
+    ui.imgNoText.hidden = view !== 'notext';
+    ui.imgFull.hidden = view === 'notext';
+    if (!silent) hideTooltip();
+  }
+
+  ui.viewFull.addEventListener('click', function () { setView('full'); });
+  ui.viewNoText.addEventListener('click', function () { setView('notext'); });
+  ui.hideBoxes.addEventListener('change', function () {
+    ui.overlay.style.visibility = ui.hideBoxes.checked ? 'hidden' : 'visible';
+  });
+
+  function imageSize() {
+    var r = currentResult();
+    return r ? { w: r.images.full.width, h: r.images.full.height } : null;
+  }
+
+  function applyScale() {
+    var size = imageSize();
+    ui.zoomLabel.textContent = Math.round(state.scale * 100) + '%';
+    if (!size) return;
+    ui.canvas.style.width = (size.w * state.scale) + 'px';
+    ui.canvas.style.height = (size.h * state.scale) + 'px';
+    updateBoxStyles();
+  }
+
+  function setScale(s, clientX, clientY) {
+    s = Math.min(MAX_SCALE, Math.max(MIN_SCALE, s));
+    var stage = ui.stage;
+    var sr = stage.getBoundingClientRect();
+    if (clientX === undefined) {
+      clientX = sr.left + stage.clientWidth / 2;
+      clientY = sr.top + stage.clientHeight / 2;
+    }
+    var before = ui.canvas.getBoundingClientRect();
+    var ix = (clientX - before.left) / state.scale;
+    var iy = (clientY - before.top) / state.scale;
+    state.scale = s;
+    applyScale();
+    var after = ui.canvas.getBoundingClientRect();
+    stage.scrollLeft += (after.left + ix * s) - clientX;
+    stage.scrollTop += (after.top + iy * s) - clientY;
+  }
+
+  function fitToStage() {
+    var size = imageSize();
+    if (!size) { applyScale(); return; }
+    var pad = 24;
+    var w = Math.max(50, ui.stage.clientWidth - pad);
+    var h = Math.max(50, ui.stage.clientHeight - pad);
+    state.scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.min(w / size.w, h / size.h)));
+    state.fitMode = true;
+    applyScale();
+  }
+
+  ui.zoomFit.addEventListener('click', fitToStage);
+  ui.zoom1.addEventListener('click', function () { state.fitMode = false; setScale(1); });
+  ui.zoomIn.addEventListener('click', function () { state.fitMode = false; setScale(state.scale * ZOOM_STEP); });
+  ui.zoomOut.addEventListener('click', function () { state.fitMode = false; setScale(state.scale / ZOOM_STEP); });
+  ui.stage.addEventListener('wheel', function (e) {
+    if (!e.ctrlKey || ui.canvas.hidden) return;
+    e.preventDefault();
+    state.fitMode = false;
+    setScale(e.deltaY < 0 ? state.scale * ZOOM_STEP : state.scale / ZOOM_STEP, e.clientX, e.clientY);
+  }, { passive: false });
+  window.addEventListener('resize', function () { if (state.fitMode) fitToStage(); });
+
+  /* ---------- filtering ---------- */
+
+  function rebuildOverflowFilter() {
+    var r = currentResult();
+    var values = ['visible', 'clip', 'ellipsis', 'shrink'];
+    if (r) {
+      r.nodes.forEach(function (n) { if (values.indexOf(n.overflow) < 0) values.push(n.overflow); });
+    }
+    var keep = state.filterOverflow;
+    clear(ui.filterOverflow);
+    var all = el('option', null, 'Overflow: all');
+    all.value = 'all';
+    ui.filterOverflow.appendChild(all);
+    values.forEach(function (v) {
+      var o = el('option', null, v);
+      o.value = 'v:' + v;
+      ui.filterOverflow.appendChild(o);
+    });
+    var exists = keep === 'all' || values.indexOf(keep.slice(2)) >= 0;
+    state.filterOverflow = exists ? keep : 'all';
+    ui.filterOverflow.value = state.filterOverflow;
+  }
+
+  function matches(n) {
+    if (state.filterKey === 'with' && n.keyStatus !== 'valid') return false;
+    if (state.filterKey === 'without' && n.keyStatus === 'valid') return false;
+    if (state.filterOverflow !== 'all' && n.overflow !== state.filterOverflow.slice(2)) return false;
+    if (state.search) {
+      var hay = (n.searchText + '\n' + n.keyLabel + '\n' + (n.path || '')).toLowerCase();
+      if (hay.indexOf(state.search) < 0) return false;
+    }
+    return true;
+  }
+
+  function filteredNodes() {
+    var r = currentResult();
+    return r ? r.nodes.filter(matches) : [];
+  }
+
+  function filtersChanged() {
+    renderList();
+    renderBoxes();
+  }
+
+  ui.search.addEventListener('input', function () {
+    state.search = ui.search.value.trim().toLowerCase();
+    filtersChanged();
+  });
+  ui.filterKey.addEventListener('change', function () { state.filterKey = ui.filterKey.value; filtersChanged(); });
+  ui.filterOverflow.addEventListener('change', function () { state.filterOverflow = ui.filterOverflow.value; filtersChanged(); });
+
+  /* ---------- list ---------- */
+
+  function renderList() {
+    clear(ui.rows);
+    var r = currentResult();
+    if (!r) { ui.count.textContent = ''; return; }
+    var list = filteredNodes();
+    var count = r.stats.total + ' nodes · ' + r.stats.withKey + ' with key · ' + r.stats.withoutKey + ' without';
+    if (list.length !== r.nodes.length) count += ' · ' + list.length + ' shown';
+    ui.count.textContent = count;
+    if (!list.length) {
+      var tr0 = el('tr');
+      var td0 = el('td', 'empty', r.nodes.length ? 'No node matches the search or filters.' : 'This capture has no text nodes.');
+      td0.colSpan = 5;
+      tr0.appendChild(td0);
+      ui.rows.appendChild(tr0);
+      return;
+    }
+    list.forEach(function (n) {
+      var tr = el('tr');
+      tr.dataset.idx = String(n.index);
+      if (n.index === state.selected) tr.className = 'sel';
+      tr.appendChild(el('td', 'c-idx', String(n.index)));
+      var text = n.text === null ? DASH : n.text.replace(/\r\n|\r|\n/g, ' ↵ ');
+      var tdText = el('td', null, text);
+      tdText.title = n.textDisplay;
+      tr.appendChild(tdText);
+      var keyCls = n.keyStatus === 'valid' ? null : (n.keyStatus === 'invalid' ? 'k-invalid' : 'k-none');
+      var tdKey = el('td', keyCls, n.keyLabel);
+      tdKey.title = n.keyLabel;
+      tr.appendChild(tdKey);
+      tr.appendChild(el('td', n.overflowKnown ? null : 'ov-unknown', n.overflow));
+      var tdTags = el('td');
+      if (n.position === 'off') tdTags.appendChild(el('span', 'tag off', 'Off-screen'));
+      if (n.position === 'partial') tdTags.appendChild(el('span', 'tag partial', 'Partly off-screen'));
+      if (n.canvas.tag) tdTags.appendChild(el('span', 'tag ' + n.canvas.tag.toLowerCase(), n.canvas.tag));
+      tdTags.title = tdTags.textContent;
+      tr.appendChild(tdTags);
+      ui.rows.appendChild(tr);
+    });
+  }
+
+  function markSelectedRow(scrollIntoView) {
+    var rows = ui.rows.children;
+    for (var i = 0; i < rows.length; i++) {
+      var sel = rows[i].dataset.idx === String(state.selected);
+      rows[i].classList.toggle('sel', sel);
+      if (sel && scrollIntoView) rows[i].scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  ui.rows.addEventListener('click', function (e) {
+    var tr = e.target.closest('tr');
+    if (!tr || tr.dataset.idx === undefined) return;
+    selectNode(parseInt(tr.dataset.idx, 10), 'list');
+  });
+
+  ui.listScroll.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    var list = filteredNodes();
+    if (!list.length) return;
+    e.preventDefault();
+    var pos = -1;
+    for (var i = 0; i < list.length; i++) if (list[i].index === state.selected) pos = i;
+    pos = e.key === 'ArrowDown' ? Math.min(list.length - 1, pos + 1) : Math.max(0, pos - 1);
+    selectNode(list[pos].index, 'keyboard');
+  });
+
+  /* ---------- boxes ---------- */
+
+  function renderBoxes() {
+    clear(ui.overlay);
+    state.boxEls = new Map();
+    state.drawn = [];
+    var r = currentResult();
+    if (!r || !state.current.fullAvailable) return;
+    ui.overlay.setAttribute('viewBox', '0 0 ' + r.images.full.width + ' ' + r.images.full.height);
+    var list = filteredNodes();
+    var selectedNode = nodeByIndex(state.selected);
+    if (selectedNode && list.indexOf(selectedNode) < 0) list.push(selectedNode);
+    list.forEach(function (n) {
+      var shape;
+      if (n.corners) {
+        shape = document.createElementNS(SVG_NS, 'polygon');
+        shape.setAttribute('points', n.corners.map(function (p) { return p[0] + ',' + p[1]; }).join(' '));
+      } else {
+        shape = document.createElementNS(SVG_NS, 'rect');
+        shape.setAttribute('x', String(n.rect.x));
+        shape.setAttribute('y', String(n.rect.y));
+        shape.setAttribute('width', String(n.rect.w));
+        shape.setAttribute('height', String(n.rect.h));
+      }
+      shape.setAttribute('class', 'box ' + (n.keyStatus === 'valid' ? 'keyed' : 'nokey'));
+      ui.overlay.appendChild(shape);
+      state.boxEls.set(n.index, shape);
+    });
+    state.drawn = list;
+    raiseSelectedBox();
+    updateBoxStyles();
+  }
+
+  function raiseSelectedBox() {
+    var shape = state.boxEls.get(state.selected);
+    if (shape) ui.overlay.appendChild(shape);
+  }
+
+  // Line widths and dashes are set in screen pixels, so they look the same at every zoom level.
+  function updateBoxStyles() {
+    var u = 1 / state.scale;
+    state.boxEls.forEach(function (shape, idx) {
+      var sel = idx === state.selected;
+      shape.classList.toggle('selected', sel);
+      var dashed = !sel && shape.classList.contains('nokey');
+      shape.style.strokeWidth = String((sel ? 4 : 2) * u);
+      shape.style.strokeDasharray = dashed ? (7 * u) + ' ' + (5 * u) : 'none';
+    });
+  }
+
+  function scrollToBox(n) {
+    if (n.position === 'off') {
+      setMsg('This box is outside the screenshot');
+      return;
+    }
+    setMsg('');
+    if (!state.current.fullAvailable || ui.canvas.hidden) return;
+    var size = imageSize();
+    var x0 = Math.max(0, n.rect.x), y0 = Math.max(0, n.rect.y);
+    var x1 = Math.min(size.w, n.rect.x + n.rect.w), y1 = Math.min(size.h, n.rect.y + n.rect.h);
+    var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    var stage = ui.stage;
+    var sr = stage.getBoundingClientRect();
+    var cr = ui.canvas.getBoundingClientRect();
+    var left = cr.left - sr.left + stage.scrollLeft;
+    var top = cr.top - sr.top + stage.scrollTop;
+    stage.scrollLeft = left + cx * state.scale - stage.clientWidth / 2;
+    stage.scrollTop = top + cy * state.scale - stage.clientHeight / 2;
+  }
+
+  function selectNode(idx, from) {
+    var n = nodeByIndex(idx);
+    if (!n) return;
+    var wasDrawn = state.boxEls.has(idx);
+    state.selected = idx;
+    if (!wasDrawn) renderBoxes();
+    raiseSelectedBox();
+    updateBoxStyles();
+    markSelectedRow(from !== 'list');
+    renderDetail();
+    if (from === 'list' || from === 'keyboard') scrollToBox(n);
+    else setMsg(n.position === 'off' ? 'This box is outside the screenshot' : '');
+  }
+
+  /* ---------- hover and click on the screenshot ---------- */
+
+  function toImagePoint(e) {
+    var cr = ui.canvas.getBoundingClientRect();
+    return { x: (e.clientX - cr.left) / state.scale, y: (e.clientY - cr.top) / state.scale };
+  }
+
+  function hideTooltip() { ui.tooltip.hidden = true; }
+
+  ui.canvas.addEventListener('mousemove', function (e) {
+    var p = toImagePoint(e);
+    var n = C.pickNodeAt(state.drawn, p.x, p.y);
+    ui.canvas.style.cursor = n ? 'pointer' : 'default';
+    if (!n || ui.hideBoxes.checked) { hideTooltip(); return; }
+    clear(ui.tooltip);
+    var t = n.textDisplay;
+    if (t.length > 300) t = t.slice(0, 300) + '…';
+    ui.tooltip.appendChild(el('div', null, t));
+    ui.tooltip.appendChild(el('div', 'tt-key' + (n.keyStatus === 'valid' ? '' : ' none'), n.keyLabel));
+    ui.tooltip.hidden = false;
+    var tw = ui.tooltip.offsetWidth, th = ui.tooltip.offsetHeight;
+    var x = e.clientX + 14, y = e.clientY + 14;
+    if (x + tw > window.innerWidth - 4) x = Math.max(4, e.clientX - tw - 10);
+    if (y + th > window.innerHeight - 4) y = Math.max(4, e.clientY - th - 10);
+    ui.tooltip.style.left = x + 'px';
+    ui.tooltip.style.top = y + 'px';
+  });
+  ui.canvas.addEventListener('mouseleave', hideTooltip);
+  ui.canvas.addEventListener('click', function (e) {
+    var p = toImagePoint(e);
+    var n = C.pickNodeAt(state.drawn, p.x, p.y);
+    if (n) selectNode(n.index, 'canvas');
+  });
+
+  /* ---------- details ---------- */
+
+  function section(title) {
+    ui.detail.appendChild(el('h3', null, title));
+  }
+
+  function rows() {
+    var d = el('div', 'rows');
+    ui.detail.appendChild(d);
+    return d;
+  }
+
+  function row(container, key, value, copyValue) {
+    container.appendChild(el('div', 'k', key));
+    var v = el('div', 'v');
+    if (value instanceof Node) v.appendChild(value); else v.textContent = value;
+    if (typeof copyValue === 'string') {
+      var b = el('button', null, 'Copy');
+      b.type = 'button';
+      b.addEventListener('click', function () { copyText(copyValue); });
+      v.appendChild(b);
+    }
+    container.appendChild(v);
+  }
+
+  function showOrDash(v) { return v === null || v === undefined ? DASH : String(v); }
+
+  function rawJson(v) {
+    if (v === undefined) return '(not present)';
+    try { return JSON.stringify(v, null, 2); } catch (e) { return '(cannot be shown)'; }
+  }
+
+  var CORNER_NAMES = ['Top-left', 'Top-right', 'Bottom-right', 'Bottom-left'];
+  var POSITION_TEXT = { on: 'Inside the screenshot', partial: 'Partly off-screen', off: 'Off-screen' };
+
+  function renderDetail() {
+    clear(ui.detail);
+    var n = nodeByIndex(state.selected);
+    if (!n) {
+      if (currentResult()) ui.detail.appendChild(el('p', 'note', 'Select a box or a row to see its details.'));
+      return;
+    }
+
+    section('Text');
+    ui.detail.appendChild(el('pre', 'text-block', n.textDisplay));
+    ui.detail.appendChild(el('p', 'note', 'Text in the component at capture time. It may be a translation, not the source text.'));
+
+    section('Key');
+    if (n.keyStatus === 'valid') {
+      var k = rows();
+      row(k, 'source', showOrDash(n.key.source));
+      row(k, 'table', showOrDash(n.key.table));
+      row(k, 'tableId', showOrDash(n.key.tableId));
+      row(k, 'entry', n.key.entry, n.key.entry);
+      row(k, 'entryId', showOrDash(n.key.entryId));
+      row(k, 'raw', showOrDash(n.key.raw));
+    } else if (n.keyStatus === 'invalid') {
+      ui.detail.appendChild(el('p', 'k-invalid', 'Invalid key'));
+      ui.detail.appendChild(el('p', 'note', 'The key in capture.json is neither null nor an object with a non-empty entry. See the warnings.'));
+    } else {
+      ui.detail.appendChild(el('p', null, 'No key found. This does not mean the text is hard-coded.'));
+    }
+
+    section('Box');
+    var b = rows();
+    row(b, 'x, y, w, h', n.rect.x + ', ' + n.rect.y + ', ' + n.rect.w + ', ' + n.rect.h);
+    if (n.corners) {
+      n.corners.forEach(function (p, i) { row(b, CORNER_NAMES[i], p[0] + ', ' + p[1]); });
+    }
+    row(b, 'Position', POSITION_TEXT[n.position]);
+
+    section('Overflow');
+    ui.detail.appendChild(el('div', n.overflowKnown ? null : 'ov-unknown', n.overflow));
+    ui.detail.appendChild(el('p', 'note', n.overflowNote));
+
+    var s = n.style;
+    section('Font');
+    var f = rows();
+    row(f, 'Font', s.fontName);
+    row(f, 'Size', s.fontPx === null ? DASH : s.fontSize + ' × ' + s.pxPerUnit + ' ≈ ' + s.fontPx + ' px');
+    if (s.autoSize) {
+      var range = s.autoSize.min + '–' + s.autoSize.max;
+      if (s.autoSize.minPx !== null && s.autoSize.maxPx !== null) {
+        range += ' (≈ ' + s.autoSize.minPx + '–' + s.autoSize.maxPx + ' px)';
+      }
+      row(f, 'Auto size', range);
+    }
+
+    section('Style');
+    var st = rows();
+    row(st, 'Font style', s.fontStyleText);
+    row(st, 'Align', s.alignText);
+    row(st, 'Wrap', s.wrapText);
+    row(st, 'Line spacing', s.lineSpacingText);
+    row(st, 'Character spacing', s.characterSpacingText);
+    var color = el('span');
+    if (s.colorCss) {
+      var sw = el('span', 'swatch');
+      var fill = el('i');
+      fill.style.background = s.colorCss;
+      sw.appendChild(fill);
+      color.appendChild(sw);
+    }
+    color.appendChild(document.createTextNode(s.colorText));
+    row(st, 'Color', color);
+    row(st, 'Rich text', s.richTextText);
+
+    section('Canvas');
+    var cv = rows();
+    row(cv, 'Path', n.canvas.path);
+    row(cv, 'Mode', n.canvas.renderModeText);
+    row(cv, 'Sorting layer', n.canvas.sortingLayerText);
+    row(cv, 'Sorting order', n.canvas.sortingOrderText);
+
+    section('Node');
+    var nd = rows();
+    row(nd, 'component', n.componentText);
+    row(nd, 'path', n.pathText, n.path === null ? undefined : n.path);
+    row(nd, 'id', n.idText, n.id === null ? undefined : n.id);
+
+    section('Raw');
+    var det = el('details', 'raw');
+    det.appendChild(el('summary', null, 'native and extensions (JSON)'));
+    det.appendChild(el('div', 'note', 'native'));
+    det.appendChild(el('pre', null, rawJson(n.raw.native)));
+    det.appendChild(el('div', 'note', 'extensions'));
+    det.appendChild(el('pre', null, rawJson(n.raw.extensions)));
+    ui.detail.appendChild(det);
+  }
+
+  /* ---------- start ---------- */
+
+  applyScale();
+  renderList();
+  renderDetail();
+})();
+</script>
+</body>
+</html>

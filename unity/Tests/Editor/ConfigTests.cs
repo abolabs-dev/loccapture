@@ -35,7 +35,7 @@ namespace LocCapture.Tests
         [Test]
         public void Parse_AllowsLeadingBom()
         {
-            AssertExample(LocCaptureConfigParser.Parse("﻿" + ExampleConfig));
+            AssertExample(LocCaptureConfigParser.Parse("\uFEFF" + ExampleConfig));
         }
 
         private static void AssertExample(LocCaptureConfig config)

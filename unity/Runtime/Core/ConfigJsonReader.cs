@@ -26,7 +26,7 @@ namespace LocCapture.Core
         {
             if (text == null) throw new LocCaptureConfigException("Configuration text is null.");
             var reader = new ConfigJsonReader(text);
-            if (text.Length > 0 && text[0] == '﻿') reader._pos = 1;
+            if (text.Length > 0 && text[0] == '\uFEFF') reader._pos = 1;
             reader.SkipWhitespace();
             JsonValue value = reader.ReadValue(0);
             reader.SkipWhitespace();

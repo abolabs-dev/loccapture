@@ -134,7 +134,7 @@ namespace LocCapture.Samples.Demo
         public static string NormalizeConfigText(byte[] bytes)
         {
             string text = new UTF8Encoding(false).GetString(bytes);
-            if (text.Length > 0 && text[0] == '﻿') text = text.Substring(1);
+            if (text.Length > 0 && text[0] == '\uFEFF') text = text.Substring(1);
             return text.Replace("\r\n", "\n");
         }
 

@@ -32,7 +32,7 @@ Why you may like it:
 
 | | |
 |---|---|
-| Version | 0.1.1 (preview) |
+| Version | 0.1.2 (preview) |
 | UI system | **uGUI only**: `UnityEngine.UI.Text` and TextMeshPro (`TextMeshProUGUI`). UI Toolkit, FairyGUI, NGUI and 3D text are not supported. |
 | Unity version | Tested with Unity **6000.3.29f1** (Unity 6.3 LTS) and **2023.2.20f1**. Other versions may work but are not tested. |
 | Platforms tested | Windows, Mono scripting backend, in the Editor (Play Mode) and in a Development Build. IL2CPP, macOS, mobile and consoles have not been tested yet. |
@@ -50,10 +50,10 @@ You need Git installed on your computer, because Unity downloads the package fro
 3. Paste this URL and click **Add**:
 
 ```
-https://github.com/abolabs-dev/loccapture.git?path=/unity#v0.1.1
+https://github.com/abolabs-dev/loccapture.git?path=/unity#v0.1.2
 ```
 
-To update later, change `v0.1.1` at the end of the URL to the new version.
+To update later, change `v0.1.2` at the end of the URL to the new version.
 
 ## Quick start
 
@@ -83,7 +83,7 @@ While it captures, LocCapture pauses the game for a moment (`Time.timeScale = 0`
 
 The viewer is a single HTML file. It is **not** part of the Unity package, so download it once:
 
-1. Open [`viewer/loccapture-viewer.html`](https://github.com/abolabs-dev/loccapture/blob/v0.1.1/viewer/loccapture-viewer.html) on GitHub.
+1. Open [`viewer/loccapture-viewer.html`](https://github.com/abolabs-dev/loccapture/blob/v0.1.2/viewer/loccapture-viewer.html) on GitHub.
 2. Click **Download raw file** (the download icon above the code) and save it anywhere on your computer.
 3. Double-click the saved file. It opens in your browser.
 

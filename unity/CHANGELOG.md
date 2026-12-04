@@ -2,6 +2,12 @@
 
 All notable changes to this package are listed here. Versions follow [Semantic Versioning](https://semver.org/). Before 1.0, any release may include breaking changes.
 
+## [0.1.2] - 2026-12-04
+
+### Fixed
+
+- IL2CPP: LocCapture did not start in Development Builds made with the IL2CPP scripting backend (no button, F12 did nothing). No game code references the LocCapture runtime assemblies, so Unity's code stripping left them out of the build. Each runtime assembly is now marked with `[assembly: AlwaysLinkAssembly]`, so it is kept in Development Builds. Release builds are not changed: they still contain no LocCapture code or assemblies.
+
 ## [0.1.1] - 2026-12-03
 
 ### Fixed

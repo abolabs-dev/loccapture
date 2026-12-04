@@ -1,6 +1,6 @@
 # LocCapture — Guide for AI assistants
 
-This file is written to be given, as a whole, to an AI assistant that helps a developer set up or troubleshoot LocCapture. It repeats the README and adds the details an assistant needs. It describes **LocCapture 0.1.1** and **capture format 0.1**. If the developer uses another version, check the repository for a newer copy of this file.
+This file is written to be given, as a whole, to an AI assistant that helps a developer set up or troubleshoot LocCapture. It repeats the README and adds the details an assistant needs. It describes **LocCapture 0.1.2** and **capture format 0.1**. If the developer uses another version, check the repository for a newer copy of this file.
 
 Facts in this file are exact. If something is not written here, do not assume it exists. In particular: LocCapture has **no public C# API** for extensions, no network features, and no integration with any localization platform.
 
@@ -23,7 +23,7 @@ Purpose: give translators and reviewers visual context for each string, so they 
 - License: MIT
 - Maintained by Abo Labs
 
-## 2. Support and test status (0.1.1)
+## 2. Support and test status (0.1.2)
 
 | Item | Status |
 |---|---|
@@ -45,13 +45,13 @@ Requires Git on the machine.
 Unity: **Window > Package Manager > + > Add package from git URL...**
 
 ```
-https://github.com/abolabs-dev/loccapture.git?path=/unity#v0.1.1
+https://github.com/abolabs-dev/loccapture.git?path=/unity#v0.1.2
 ```
 
 Or add this line to `Packages/manifest.json` under `"dependencies"`:
 
 ```json
-"com.abolabs.loccapture": "https://github.com/abolabs-dev/loccapture.git?path=/unity#v0.1.1"
+"com.abolabs.loccapture": "https://github.com/abolabs-dev/loccapture.git?path=/unity#v0.1.2"
 ```
 
 The package depends only on `com.unity.ugui`.
@@ -119,7 +119,7 @@ Full specification: `spec/capture-format-v0.1.md`. JSON Schema: `spec/capture-v0
 
 Top level: `specVersion` (`"0.1"`), `tool`, `engine`, `app`, `capturedAt`, `session`, `scenes`, `locale`, `screen`, `images`, `nodes`.
 
-- `locale` is always `null` in 0.1.1. LocCapture does not read the current language.
+- `locale` is always `null` in 0.1.2. LocCapture does not read the current language.
 - `images.full` / `images.noText`: `{ file, width, height }`. Read file names from here; do not assume them.
 
 Each item in `nodes`:
@@ -215,7 +215,7 @@ The config file is read again at the start of every capture. A config file with 
 
 `viewer/loccapture-viewer.html` in the GitHub repository. One HTML file, no install. It is **not** included in the Unity package installed from the Git URL, so the developer must download it separately:
 
-- Open `https://github.com/abolabs-dev/loccapture/blob/v0.1.1/viewer/loccapture-viewer.html` and click **Download raw file**, or clone the repository.
+- Open `https://github.com/abolabs-dev/loccapture/blob/v0.1.2/viewer/loccapture-viewer.html` and click **Download raw file**, or clone the repository.
 - Save the file anywhere on the computer and double-click it.
 
 Tested in Chrome. Edge uses the same engine and may work, but has not been tested. Choose a capture folder or drop it on the page. Choosing a parent folder loads all captures inside it. It runs offline under a strict Content Security Policy and makes no network requests. It accepts only `specVersion` `"0.1"`.

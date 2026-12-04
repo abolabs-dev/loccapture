@@ -1,6 +1,9 @@
+using System;
+using System.Reflection;
 using LocCapture.Build;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine.Scripting;
 
 namespace LocCapture.Tests
 {
@@ -29,6 +32,18 @@ namespace LocCapture.Tests
         {
             string[] result = new LocCaptureBuildFilter().OnFilterAssemblies(BuildOptions.Development, Assemblies);
             CollectionAssert.AreEqual(Assemblies, result);
+        }
+
+        [Test]
+        public void LoadedRuntimeAssembliesAreAlwaysLinked()
+        {
+            Assert.IsTrue(Attribute.IsDefined(typeof(LocCaptureInfo).Assembly, typeof(AlwaysLinkAssemblyAttribute)), "LocCapture.Runtime");
+            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                string name = assembly.GetName().Name;
+                if (Array.IndexOf(LocCaptureBuildFilter.RuntimeAssemblyNames, name) < 0) continue;
+                Assert.IsTrue(Attribute.IsDefined(assembly, typeof(AlwaysLinkAssemblyAttribute)), name);
+            }
         }
     }
 }

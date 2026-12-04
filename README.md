@@ -35,7 +35,7 @@ Why you may like it:
 | Version | 0.1.2 (preview) |
 | UI system | **uGUI only**: `UnityEngine.UI.Text` and TextMeshPro (`TextMeshProUGUI`). UI Toolkit, FairyGUI, NGUI and 3D text are not supported. |
 | Unity version | Tested with Unity **6000.3.29f1** (Unity 6.3 LTS) and **2023.2.20f1**. Other versions may work but are not tested. |
-| Platforms tested | Windows, Mono scripting backend, in the Editor (Play Mode) and in a Development Build. IL2CPP, macOS, mobile and consoles have not been tested yet. |
+| Platforms tested | Windows, in the Editor (Play Mode) and in Development Builds with the Mono and IL2CPP scripting backends. IL2CPP was tested with Unity 2023.2.20f1 and legacy `Text` only. macOS, mobile and consoles have not been tested yet. |
 | Render pipelines tested | URP and the Built-in Render Pipeline |
 | Optional packages | Unity Localization (tested with 1.5.14 and 1.4.5), Input System (tested with 1.20.1 and 1.7.0) or the old Input Manager, TextMeshPro |
 

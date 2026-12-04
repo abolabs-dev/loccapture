@@ -31,8 +31,8 @@ Purpose: give translators and reviewers visual context for each string, so they 
 | Not supported | UI Toolkit, FairyGUI, NGUI, `TextMeshPro` (3D, non-Canvas), `TextMesh`, IMGUI |
 | Canvas modes | Screen Space Overlay, Screen Space Camera, World Space |
 | Tested Unity version | 6000.3.29f1 and 2023.2.20f1. No minimum version is declared. |
-| Tested platforms | Windows; Mono backend; Editor Play Mode and Windows Development Build |
-| Not tested yet | IL2CPP, macOS, Linux, Android, iOS, consoles, WebGL |
+| Tested platforms | Windows; Editor Play Mode and Windows Development Build. Mono backend: Unity 6000.3.29f1 and 2023.2.20f1. IL2CPP backend: Unity 2023.2.20f1 with legacy `Text` only (Development Build and release build) |
+| Not tested yet | IL2CPP with Unity 6000.3.29f1; IL2CPP with TextMeshPro, Unity Localization or the Input System package; macOS, Linux, Android, iOS, consoles, WebGL |
 | Tested render pipelines | URP, Built-in |
 | Input | F12 works with the old Input Manager and with the Input System package (tested 1.20.1 and 1.7.0). The on-screen button always works. |
 | TextMeshPro | Optional. Supported when uGUI 2.0+ is present (Unity 2023.2 and later) or the `com.unity.textmeshpro` package is installed. |
